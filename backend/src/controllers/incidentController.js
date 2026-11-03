@@ -194,9 +194,10 @@ async function requestDecisionSupport(req, res) {
       });
     }
 
-    incident.decision_output = response.data;
-    incident.updated_at = new Date();
-    await incident.save();
+    await Incident.updateOne(
+      { incident_id: incidentId },
+      { $set: { decision_output: response.data, updated_at: new Date() } }
+    );
 
     res.json({
       success: true,

@@ -46,3 +46,4 @@ export function RiskScoreBar({ score, showBar = true }: RiskScoreBarProps) {
     </div>
   );
 }
+

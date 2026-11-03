@@ -22,3 +22,4 @@ export function SeverityBadge({ tier }: SeverityBadgeProps) {
 
   return <span className={`badge ${badgeClass}`}>{tier || 'UNKNOWN'}</span>;
 }
+

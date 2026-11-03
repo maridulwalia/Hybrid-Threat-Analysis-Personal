@@ -110,3 +110,4 @@ export async function requestDecisionSupport(id: number, mode: 'llm' | 'fallback
 export async function getStatsOverview(): Promise<StatsOverviewResponse> {
   return safeFetch<StatsOverviewResponse>('/api/stats/overview');
 }
+

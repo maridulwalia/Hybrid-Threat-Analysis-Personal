@@ -68,3 +68,4 @@ npm run dev
 - Stop the FastAPI ML service in Terminal 1 (`Ctrl + C`).
 - Refresh [http://localhost:3000/incidents](http://localhost:3000/incidents).
 - **Observe:** The non-blocking amber **"Degraded Mode Active"** banner appears automatically, while all 1,644 incidents and database queries continue operating without crashing.
+

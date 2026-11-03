@@ -585,3 +585,4 @@ export default function IncidentDetailPage({ params }: PageProps) {
     </div>
   );
 }
+

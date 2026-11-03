@@ -22,3 +22,4 @@ export function LoadingSkeleton({ rows = 5 }: LoadingSkeletonProps) {
     </div>
   );
 }
+
