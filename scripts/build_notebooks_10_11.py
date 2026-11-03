@@ -283,7 +283,7 @@ with open(llm_dir / 'llm_evaluation_summary_v1.json', 'r', encoding='utf-8') as 
     eval_summary = json.load(f)
 
 with open(llm_dir / 'blind_review_v1.json', 'r', encoding='utf-8') as f:
-    blind_pairs = json.load(f)
+    blind_pairs = json.load(f)['pairs']
 
 print("=== PHASE 11 PRE-REGISTERED EVALUATION SUMMARY ===")
 print(f"Evaluation Sample Size: {eval_summary['sample_size']} stratified incidents")
@@ -364,14 +364,13 @@ Randomized candidate pairs (Candidate A vs. Candidate B) comparing LLM output fo
 """print(f"Total Exported Blind Pairs: {len(blind_pairs)}")
 sample_pair = blind_pairs[0]
 print(f"\\nSample Incident ID: {sample_pair['incident_id']}")
-print(f"Stratum: {sample_pair['stratum']}")
-print(f"Primary Threat: {sample_pair['bundle']['incident']['primary_threat']}")
-print(f"Risk Score: {sample_pair['bundle']['incident']['risk_score']:.2f}")
+print(f"Stratum: {sample_pair['ground_truth_metadata']['incident_stratum']}")
+print(f"Primary Threat: {sample_pair['ground_truth_metadata']['primary_threat']}")
 
 print("\\n--- Candidate A Summary ---")
-print(sample_pair['candidate_a']['summary'])
+print(sample_pair['candidate_A']['assessment_summary'])
 print("\\n--- Candidate B Summary ---")
-print(sample_pair['candidate_b']['summary'])"""
+print(sample_pair['candidate_B']['assessment_summary'])"""
     ),
     md_cell(
 """## 4. Client Transport & Memory Comparison
