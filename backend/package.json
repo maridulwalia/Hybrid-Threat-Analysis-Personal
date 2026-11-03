@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "node --test src/tests/health.test.js"
+    "test": "node --test src/tests/health.test.js src/tests/incidents.test.js src/tests/stats.test.js src/tests/resilience.test.js"
   },
   "dependencies": {
     "axios": "^1.20.0",
