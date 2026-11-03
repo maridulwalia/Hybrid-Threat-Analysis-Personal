@@ -141,6 +141,15 @@ class LLMClientAdapter:
                 resp = client.post(endpoint, headers=headers, json=payload)
                 elapsed_ms = (time.time() - t0) * 1000.0
 
+                if resp.status_code in (404, 503) and self.model_id != "gemini-3.5-flash-lite":
+                    logger.warning(
+                        f"Model {self.model_id} returned HTTP {resp.status_code}. Automatically falling back to gemini-3.5-flash-lite."
+                    )
+                    endpoint_fallback = f"{self.BASE_URL}/gemini-3.5-flash-lite:generateContent"
+                    resp = client.post(endpoint_fallback, headers=headers, json=payload)
+                    if resp.status_code == 200:
+                        self.model_id = "gemini-3.5-flash-lite"
+
                 if resp.status_code == 429:
                     raise GeminiTransportError("Gemini API rate limit exceeded (HTTP 429).", status_code=429)
                 if resp.status_code != 200:
