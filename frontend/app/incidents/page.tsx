@@ -27,6 +27,7 @@ function IncidentsContent() {
   const severityTier = searchParams.get('severity_tier') || '';
   const primaryThreat = searchParams.get('primary_threat') || '';
   const status = searchParams.get('status') || '';
+  const minConfidence = searchParams.get('min_confidence') || '';
   const search = searchParams.get('search') || '';
   const sortBy = searchParams.get('sort_by') || 'risk_score';
   const order = (searchParams.get('order') as 'asc' | 'desc') || 'desc';
@@ -43,6 +44,7 @@ function IncidentsContent() {
       severity_tier: severityTier || undefined,
       primary_threat: primaryThreat || undefined,
       status: status || undefined,
+      min_confidence: minConfidence ? parseFloat(minConfidence) : undefined,
       search: search || undefined,
       sort_by: sortBy,
       order,
@@ -68,7 +70,7 @@ function IncidentsContent() {
 
   useEffect(() => {
     fetchIncidents();
-  }, [page, severityTier, primaryThreat, status, search, sortBy, order]);
+  }, [page, severityTier, primaryThreat, status, minConfidence, search, sortBy, order]);
 
   const updateParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -151,6 +153,19 @@ function IncidentsContent() {
             <option value="Low / Volumetric Availability">Low / Volumetric</option>
             <option value="Reconnaissance">Reconnaissance</option>
             <option value="Zero">Zero</option>
+          </select>
+
+          {/* ML Confidence Filter */}
+          <select
+            value={minConfidence}
+            onChange={(e) => updateParam('min_confidence', e.target.value)}
+            className="select-field"
+          >
+            <option value="">All ML Confidences</option>
+            <option value="0.99">≥ 99% ML Confidence</option>
+            <option value="0.95">≥ 95% ML Confidence</option>
+            <option value="0.90">≥ 90% ML Confidence</option>
+            <option value="0.75">≥ 75% ML Confidence</option>
           </select>
 
           {/* Status Filter */}

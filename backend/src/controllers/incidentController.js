@@ -42,10 +42,14 @@ async function getIncidents(req, res) {
       const searchRegex = new RegExp(req.query.search, 'i');
       query.$or = [{ source_ip: searchRegex }, { destination_ip: searchRegex }];
     }
+    if (req.query.min_confidence !== undefined && req.query.min_confidence !== '') {
+      query.mean_ml_confidence = { $gte: parseFloat(req.query.min_confidence) };
+    }
 
     const sortBy = req.query.sort_by || 'risk_score';
     const sortOrder = req.query.order === 'asc' ? 1 : -1;
-    const sort = { [sortBy]: sortOrder };
+    // Secondary sort key ensures deterministic, non-repeating pagination even when scores are tied
+    const sort = { [sortBy]: sortOrder, incident_id: 1 };
 
     const [total, incidents] = await Promise.all([
       Incident.countDocuments(query),

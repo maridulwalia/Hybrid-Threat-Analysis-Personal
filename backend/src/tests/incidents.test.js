@@ -72,6 +72,29 @@ test('GET /api/incidents filters by severity_tier and min_risk', async () => {
   }
 });
 
+test('GET /api/incidents filters by min_confidence and guarantees non-overlapping pagination', async () => {
+  const p1Res = await fetch(`http://localhost:${port}/api/incidents?page=1&limit=20&min_confidence=0.95`);
+  const p2Res = await fetch(`http://localhost:${port}/api/incidents?page=2&limit=20&min_confidence=0.95`);
+  assert.strictEqual(p1Res.status, 200);
+  assert.strictEqual(p2Res.status, 200);
+
+  const p1Json = await p1Res.json();
+  const p2Json = await p2Res.json();
+
+  assert.strictEqual(p1Json.success, true);
+  assert.strictEqual(p2Json.success, true);
+
+  for (const inc of p1Json.incidents) {
+    assert.ok(inc.mean_ml_confidence >= 0.95);
+  }
+
+  // Ensure no incident IDs repeat between page 1 and page 2
+  const p1Ids = new Set(p1Json.incidents.map((i) => i.incident_id));
+  for (const inc of p2Json.incidents) {
+    assert.strictEqual(p1Ids.has(inc.incident_id), false, `Incident ${inc.incident_id} repeated across pages`);
+  }
+});
+
 test('GET /api/incidents/:id returns single incident', async () => {
   const allRes = await fetch(`http://localhost:${port}/api/incidents?limit=1`);
   const allJson = await allRes.json();

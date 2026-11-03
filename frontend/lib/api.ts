@@ -52,6 +52,7 @@ export interface IncidentFilterParams {
   status?: string;
   min_risk?: number;
   max_risk?: number;
+  min_confidence?: number;
   search?: string;
   sort_by?: string;
   order?: 'asc' | 'desc';
@@ -66,6 +67,7 @@ export async function getIncidents(params: IncidentFilterParams = {}): Promise<I
   if (params.status) query.set('status', params.status);
   if (params.min_risk !== undefined && params.min_risk > 0) query.set('min_risk', params.min_risk.toString());
   if (params.max_risk !== undefined && params.max_risk < 100) query.set('max_risk', params.max_risk.toString());
+  if (params.min_confidence !== undefined && params.min_confidence > 0) query.set('min_confidence', params.min_confidence.toString());
   if (params.search) query.set('search', params.search);
   if (params.sort_by) query.set('sort_by', params.sort_by);
   if (params.order) query.set('order', params.order);
