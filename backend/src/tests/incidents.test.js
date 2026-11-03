@@ -133,3 +133,4 @@ test('POST /api/incidents/:id/feedback stores analyst assessment', async () => {
   assert.ok(getJson.feedback.length >= 1);
   assert.strictEqual(getJson.feedback[0].verdict, 'CONFIRMED_ATTACK');
 });
+

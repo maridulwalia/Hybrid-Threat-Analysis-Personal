@@ -41,3 +41,4 @@ test('GET /api/health returns composite system status', async () => {
   assert.strictEqual(data.mongo, 'connected');
   assert.ok('mlService' in data);
 });
+

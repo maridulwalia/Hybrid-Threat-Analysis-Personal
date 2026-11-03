@@ -128,3 +128,4 @@ def retrieve_knowledge(request: RetrieveRequest) -> RetrieveResponse:
         total_chunks_returned=len(unique_results),
         chunks=unique_results,
     )
+

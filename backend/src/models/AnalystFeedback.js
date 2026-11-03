@@ -31,3 +31,4 @@ const AnalystFeedbackSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('AnalystFeedback', AnalystFeedbackSchema);
+

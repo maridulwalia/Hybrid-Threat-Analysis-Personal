@@ -47,3 +47,4 @@ test('GET /api/stats/overview returns dashboard KPI aggregates', async () => {
   assert.ok('by_triage_status' in data);
   assert.ok(Array.isArray(data.top_primary_threats));
 });
+

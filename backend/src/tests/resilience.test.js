@@ -79,3 +79,4 @@ test('Resilience: Analyst feedback is saved even when ML service is not engaged'
   });
   assert.strictEqual(feedbackRes.status, 201);
 });
+

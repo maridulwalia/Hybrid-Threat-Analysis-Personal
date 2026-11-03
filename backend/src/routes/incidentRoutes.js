@@ -17,3 +17,4 @@ router.post('/:id/feedback', incidentController.addAnalystFeedback);
 router.post('/:id/decision', incidentController.requestDecisionSupport);
 
 module.exports = router;
+

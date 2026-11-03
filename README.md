@@ -154,14 +154,14 @@ npm run dev
 | 3 | Feature Engineering & Train/Test Split | ✅ Completed |
 | 4 | ML Baseline: Random Forest | ✅ Completed |
 | 5 | ML Comparison: XGBoost | ✅ Completed |
-| 6 | Explainability (SHAP) | ⬜ Not started |
-| 7 | Security Rule Engine | ⬜ Not started |
-| 8 | Event Correlation | ⬜ Not started |
-| 9 | Risk Scoring | ⬜ Not started |
-| 10 | RAG Knowledge Base | ⬜ Not started |
-| 11 | Gemini Integration | ⬜ Not started |
-| 12 | Backend Integration | ⬜ Not started |
-| 13 | Dashboard | ⬜ Not started |
+| 6 | Explainability (SHAP) | ✅ Completed |
+| 7 | Security Rule Engine | ✅ Completed |
+| 8 | Event Correlation | ✅ Completed |
+| 9 | Risk Scoring | ✅ Completed |
+| 10 | RAG Knowledge Base | ✅ Completed (Closure Stage B) |
+| 11 | Gemini Integration | ✅ Completed |
+| 12 | Backend Integration | ✅ Completed |
+| 13 | Dashboard | ✅ Completed |
 | 14 | Testing & Evaluation | ⬜ Not started |
 | 15 | Deployment & Documentation | ⬜ Not started |
 

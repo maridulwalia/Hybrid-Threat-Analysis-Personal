@@ -61,3 +61,4 @@ const IncidentSchema = new mongoose.Schema(
 IncidentSchema.index({ risk_score: -1, start_time: -1 });
 
 module.exports = mongoose.model('Incident', IncidentSchema);
+
