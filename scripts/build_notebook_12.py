@@ -70,7 +70,7 @@ import matplotlib.pyplot as plt
 root = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
 backend_artifacts = root / 'artifacts' / 'backend'
 
-with open(backend_artifacts / 'operational_incidents_v1.json', 'r', encoding='utf-8') as f:
+with open(backend_artifacts / 'operational_incidents_v2.json', 'r', encoding='utf-8') as f:
     incidents = json.load(f)
 
 df = pd.DataFrame(incidents)

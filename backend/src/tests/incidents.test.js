@@ -157,3 +157,53 @@ test('POST /api/incidents/:id/feedback stores analyst assessment', async () => {
   assert.strictEqual(getJson.feedback[0].verdict, 'CONFIRMED_ATTACK');
 });
 
+test('SCHEMA AUDIT: IP fields have required: true and NO default values in Incident schema', () => {
+  const sourcePath = Incident.schema.paths.source_ip;
+  const destPath = Incident.schema.paths.destination_ip;
+
+  // Assert NO default property or defaultValue is undefined
+  assert.strictEqual(sourcePath.defaultValue, undefined, 'source_ip must NOT have a default value');
+  assert.strictEqual(destPath.defaultValue, undefined, 'destination_ip must NOT have a default value');
+
+  // Assert required: true
+  assert.strictEqual(sourcePath.isRequired, true, 'source_ip must be required');
+  assert.strictEqual(destPath.isRequired, true, 'destination_ip must be required');
+});
+
+test('DATA INTEGRITY: Returned incidents have valid IPv4 format, valid port range, and non-fabricated IPs', async () => {
+  const res = await fetch(`http://localhost:${port}/api/incidents?limit=100`);
+  assert.strictEqual(res.status, 200);
+
+  const json = await res.json();
+  assert.strictEqual(json.success, true);
+  assert.ok(json.incidents.length > 0);
+
+  const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
+  const distinctSources = new Set();
+  const distinctDests = new Set();
+
+  for (const inc of json.incidents) {
+    // Assert IPv4 regex
+    assert.ok(ipv4Regex.test(inc.source_ip), `Invalid source_ip format: ${inc.source_ip}`);
+    assert.ok(ipv4Regex.test(inc.destination_ip), `Invalid destination_ip format: ${inc.destination_ip}`);
+
+    // Assert octets in 0-255
+    const srcOctets = inc.source_ip.split('.').map(Number);
+    const dstOctets = inc.destination_ip.split('.').map(Number);
+    assert.ok(srcOctets.every((o) => o >= 0 && o <= 255));
+    assert.ok(dstOctets.every((o) => o >= 0 && o <= 255));
+
+    // Assert valid port range [0, 65535]
+    assert.ok(Number.isInteger(inc.destination_port));
+    assert.ok(inc.destination_port >= 0 && inc.destination_port <= 65535, `Port out of range: ${inc.destination_port}`);
+
+    distinctSources.add(inc.source_ip);
+    distinctDests.add(inc.destination_ip);
+  }
+
+  // Assert diversity: IPs are NOT hard-coded/fabricated single values
+  assert.ok(distinctSources.size > 1, `Expected diverse source IPs, got only ${distinctSources.size}`);
+  assert.ok(distinctDests.size > 1, `Expected diverse destination IPs, got only ${distinctDests.size}`);
+});
+
+

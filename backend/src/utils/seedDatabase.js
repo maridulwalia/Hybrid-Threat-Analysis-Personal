@@ -18,7 +18,7 @@ async function seed() {
   await mongoose.connect(config.MONGO_URI);
   console.log('[seedDatabase] MongoDB connected.');
 
-  const jsonPath = path.resolve(__dirname, '../../../artifacts/backend/operational_incidents_v1.json');
+  const jsonPath = path.resolve(__dirname, '../../../artifacts/backend/operational_incidents_v2.json');
   if (!fs.existsSync(jsonPath)) {
     console.error(`[seedDatabase] File not found: ${jsonPath}`);
     process.exit(1);
@@ -29,7 +29,10 @@ async function seed() {
   const incidents = JSON.parse(rawData);
   console.log(`[seedDatabase] Loaded ${incidents.length} incidents.`);
 
-  console.log('[seedDatabase] Upserting records into MongoDB...');
+  console.log('[seedDatabase] Resetting all stored decision_outputs (invalid IPs invalidated)...');
+  await Incident.updateMany({}, { $set: { decision_output: null } });
+
+  console.log('[seedDatabase] Upserting records into MongoDB with genuine network evidence...');
   const batchSize = 200;
   let upsertedCount = 0;
 
@@ -38,7 +41,12 @@ async function seed() {
     const ops = chunk.map((inc) => ({
       updateOne: {
         filter: { incident_id: inc.incident_id },
-        update: { $set: inc },
+        update: {
+          $set: {
+            ...inc,
+            decision_output: null, // ensure cleared
+          },
+        },
         upsert: true,
       },
     }));

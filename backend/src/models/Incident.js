@@ -21,14 +21,44 @@ const SubScoresSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const IPV4_REGEX = /^(\d{1,3}\.){3}\d{1,3}$/;
+
+function validateIpv4(val) {
+  if (!IPV4_REGEX.test(val)) return false;
+  const octets = val.split('.').map(Number);
+  return octets.every((o) => o >= 0 && o <= 255);
+}
+
 const IncidentSchema = new mongoose.Schema(
   {
     schema_version: { type: String, default: '1.1', required: true },
     incident_id: { type: Number, required: true, unique: true, index: true },
     representative_flow_row_id: { type: Number, default: null },
-    source_ip: { type: String, default: '192.168.10.50', index: true },
-    destination_ip: { type: String, default: '172.16.0.1', index: true },
-    destination_port: { type: Number, required: true, index: true },
+    source_ip: {
+      type: String,
+      required: [true, 'source_ip is required'],
+      index: true,
+      validate: {
+        validator: validateIpv4,
+        message: 'source_ip must be a valid IPv4 address (e.g. 192.168.10.50)',
+      },
+    },
+    destination_ip: {
+      type: String,
+      required: [true, 'destination_ip is required'],
+      index: true,
+      validate: {
+        validator: validateIpv4,
+        message: 'destination_ip must be a valid IPv4 address (e.g. 172.16.0.1)',
+      },
+    },
+    destination_port: {
+      type: Number,
+      required: [true, 'destination_port is required'],
+      min: [0, 'destination_port must be between 0 and 65535'],
+      max: [65535, 'destination_port must be between 0 and 65535'],
+      index: true,
+    },
     start_time: { type: Number, required: true, index: true },
     end_time: { type: Number, required: true },
     duration_s: { type: Number, required: true },
