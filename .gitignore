@@ -1,7 +1,15 @@
-# === Python ===
+# ==============================================================================
+# .gitignore — Hybrid Threat Analysis and Cyber Defence Decision Support System
+# ==============================================================================
+
+# === Python Environments & Bytecode ===
 venv/
+.venv/
+env/
+ENV/
 __pycache__/
 *.py[cod]
+*$py.class
 *.pyo
 *.pyd
 .Python
@@ -9,53 +17,121 @@ __pycache__/
 dist/
 build/
 .eggs/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+*.egg
 
-# === Environment ===
+# === Test, Linting & Coverage Artifacts ===
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.coverage
+.coverage.*
+htmlcov/
+.nyc_output/
+coverage/
+.eslintcache
+
+# === Environment & Secrets — NEVER commit API keys or credentials ===
 .env
-*.env.local
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
 
-# === Node / Next.js ===
+# === Node / Next.js / Frontend Builds ===
 node_modules/
 .next/
 out/
-dist/
+.turbo/
 
-# === Large dataset files — NEVER commit these ===
+# === Large Dataset Files & Formats — NEVER commit these ===
 *.csv
+*.tsv
+*.parquet
+*.feather
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
 MachineLearningCSV/
 MachineLearningCSV.zip
-GeneratedLabelledFlows.zip
 GeneratedLabelledFlows/
+GeneratedLabelledFlows.zip
 
-# === Saved models & evaluation artifacts — versioned on disk, not in git ===
+# === Saved Models & Evaluation Artifacts — versioned on disk, not in git ===
 models/*
 !models/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
 
-# === Jupyter ===
-.ipynb_checkpoints/
+# === Databases, Vector Stores & Local Caches ===
+*.sqlite
+*.sqlite3
+*.db
+*.bson
+dump/
+chroma_db/
 
-# === OS ===
+# === Logs & Process Artifacts ===
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# === Operating System Files ===
 .DS_Store
 Thumbs.db
 desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
 
-# === IDEs ===
-.vscode/settings.json
+# === IDEs & Editors ===
+.vscode/
 .idea/
 *.swp
 *.swo
+*~
+*.sublime-project
+*.sublime-workspace
 
-# === One-time team reference files ===
+# === Temporary & Scratch Files ===
+tmp/
+temp/
+scratch/
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# === One-Time Team Documents, Reports & Presentation Binaries ===
 *.docx
+*.doc
 *.pdf
+*.pptx
+*.ppt
+*.xlsx
+*.xls
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
 *.png
 *.jpeg
 *.jpg
-*.pptx
-*.zip
-*.doc
-*.jpeg
-*.jpg
-*.pptx
+!frontend/public/**
+
+# === Jupyter Notebook Checkpoints ===
+.ipynb_checkpoints/
