@@ -114,6 +114,7 @@ scratch/
 *.temp
 *.bak
 *.backup
+*.html
 
 # === One-Time Team Documents, Reports & Presentation Binaries ===
 *.docx
