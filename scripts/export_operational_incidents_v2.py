@@ -213,19 +213,20 @@ def main():
         if inc_id not in ranking_df.index:
             assertion_errors.append(f"Incident {inc_id} missing from incident_risk_ranking_v1.parquet")
             continue
-        r_row = ranking_df.loc[inc_id]
 
         f_ids: List[int] = row["flow_ids"]
         flow_count = len(f_ids)
 
         # 1. flow_count equal
-        if flow_count != int(r_row["n_flows"]):
-            assertion_errors.append(f"Inc {inc_id}: flow_count mismatch ({flow_count} vs {r_row['n_flows']})")
+        ranking_n_flows = int(ranking_df.at[inc_id, "n_flows"])
+        if flow_count != ranking_n_flows:
+            assertion_errors.append(f"Inc {inc_id}: flow_count mismatch ({flow_count} vs {ranking_n_flows})")
 
         # 2. primary_threat equal
         threat = str(row["primary_threat"])
-        if threat != str(r_row["primary_threat"]):
-            assertion_errors.append(f"Inc {inc_id}: primary_threat mismatch ({threat} vs {r_row['primary_threat']})")
+        ranking_threat = str(ranking_df.at[inc_id, "primary_threat"])
+        if threat != ranking_threat:
+            assertion_errors.append(f"Inc {inc_id}: primary_threat mismatch ({threat} vs {ranking_threat})")
 
         # 3. has_rule_hit evaluation
         # Note: in correlator.py, row['has_rule_hit'] is r104_any (raw rule hit).
@@ -238,7 +239,7 @@ def main():
         # 4. mean_p_attack equal within 1e-6
         p_att_series = [row_to_p_attack[rid] for rid in f_ids]
         mean_p_attack = float(np.mean(p_att_series))
-        stored_c_ml = float(r_row["c_ml_raw"]) / 100.0
+        stored_c_ml = float(ranking_df.at[inc_id, "c_ml_raw"]) / 100.0
         if abs(mean_p_attack - stored_c_ml) > 1e-6:
             assertion_errors.append(f"Inc {inc_id}: mean_p_attack mismatch ({mean_p_attack} vs {stored_c_ml})")
 
@@ -251,7 +252,7 @@ def main():
             "has_ml_flag": has_ml,
         })
         recomputed_score = score_dict["risk_score"]
-        stored_score = float(r_row["risk_score"])
+        stored_score = float(ranking_df.at[inc_id, "risk_score"])
         if abs(recomputed_score - stored_score) > 1e-6:
             assertion_errors.append(f"Inc {inc_id}: risk_score mismatch ({recomputed_score} vs {stored_score})")
 
@@ -285,7 +286,7 @@ def main():
         # Representative flow row_id: highest p_attack, ties broken by smallest row_id
         best_p = max(p_att_series)
         candidate_rids = [rid for rid in f_ids if row_to_p_attack[rid] == best_p]
-        rep_flow_id = int(min(candidate_rids))
+        rep_flow_id = min(candidate_rids)
 
         # Check representative flow predicted_class vs incident primary_threat
         rep_pred = row_to_pred_cls[rep_flow_id]
@@ -294,7 +295,7 @@ def main():
         else:
             rep_disagree_count += 1
 
-        sev_val = float(r_row["sev_raw"])
+        sev_val = float(ranking_df.at[inc_id, "sev_raw"])
 
         record = {
             "schema_version": "1.1",
@@ -313,7 +314,7 @@ def main():
             "severity_value": sev_val,
             "mean_ml_confidence": round(float(row["mean_confidence"]), 4),
             "mean_p_attack": round(mean_p_attack, 4),
-            "has_rule_hit": bool(r104_any),
+            "has_rule_hit": r104_any,
             "shap_top_features": shap_map.get(threat, shap_map.get("PortScan")),
             "risk_score": round(recomputed_score, 2),
             "sub_scores": {
@@ -322,7 +323,7 @@ def main():
                 "vol_contrib": round(float(score_dict["contrib_svol"]), 2),
                 "rule_contrib": round(float(score_dict["contrib_brule"]), 2),
             },
-            "partition": str(r_row["partition"]),
+            "partition": str(ranking_df.at[inc_id, "partition"]),
             "triage_status": "NEW",
         }
         all_rebuilt_records.append(record)
