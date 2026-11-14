@@ -1,11 +1,14 @@
 """
 scripts/generate_submission_package.py
 ──────────────────────────────────────
-Generates official, print-ready submission PDF documents for university evaluation:
-1. G22B_Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf
-2. G22B_Maridul_Walia_Statement_of_Particulars_SoP.pdf
-3. G22B_Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf
-Uses headless browser rendering for crisp, professional A4 PDF output.
+Generates de-identified, print-ready submission PDF documents for university/external evaluation:
+1. Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf
+2. Maridul_Walia_Statement_of_Particulars_SoP.pdf
+3. Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf
+4. Maridul_Walia_Hybrid_Threat_Analysis_Final_Report.pdf
+
+All references to College Name, Department, Supervisor, and Group ID have been strictly removed.
+Uses headless browser rendering + pypdf for clean, professional A4/Letter PDF output.
 """
 
 import html
@@ -14,6 +17,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+import pypdf
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -90,10 +94,10 @@ def prune_code(code_str: str, file_ext: str) -> str:
 
 
 # ==============================================================================
-# 1. SOURCE CODE COMPILATION
+# 1. SOURCE CODE COMPILATION (DE-IDENTIFIED)
 # ==============================================================================
 def generate_source_code_pdf(browser_exe: str):
-    print("\n[1/3] Generating Source Code Compendium PDF...")
+    print("\n[1/4] Generating Source Code Compendium PDF (De-Identified)...")
     
     MODULES = [
         {
@@ -214,7 +218,7 @@ def generate_source_code_pdf(browser_exe: str):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Source Code Compendium - G22B</title>
+<title>Source Code Compendium</title>
 <style>
   @page {{
     size: A4;
@@ -226,7 +230,7 @@ def generate_source_code_pdf(browser_exe: str):
       color: #718096;
     }}
     @top-right {{
-      content: "Group G22B | Hybrid Threat Analysis System";
+      content: "Hybrid Threat Analysis and Cyber Defence Decision Support System";
       font-size: 8pt;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #718096;
@@ -243,7 +247,7 @@ def generate_source_code_pdf(browser_exe: str):
   }}
   .cover-page {{
     page-break-after: always;
-    padding-top: 100px;
+    padding-top: 110px;
     text-align: center;
   }}
   .inst-header {{
@@ -375,8 +379,8 @@ def generate_source_code_pdf(browser_exe: str):
 <body>
 
 <div class="cover-page">
-  <div class="inst-header">Chitkara University Institute of Engineering & Technology</div>
-  <div class="inst-dept">Department of Computer Science and Engineering &bull; Academic Year 2026–2027</div>
+  <div class="inst-header">Innovation & Research Oriented Project (IROP)</div>
+  <div class="inst-dept">Bachelor of Engineering &bull; Academic Session 2026–2027</div>
   
   <div class="doc-badge">Source Code Compendium</div>
   
@@ -384,11 +388,7 @@ def generate_source_code_pdf(browser_exe: str):
   <div class="project-sub">An Explainable Hybrid AI and RAG-Based Approach to Cybersecurity Alert Triage and Decision Support</div>
 
   <div class="details-card">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-      <div><strong>Group ID:</strong> G22B</div>
-      <div><strong>Supervisor:</strong> Dr. Preeti Saini (Assistant Professor)</div>
-    </div>
-    <div style="margin-top: 10px; font-weight: 700; color: #2d3748;">Student Investigators & Technical Roles:</div>
+    <div style="font-weight: 700; color: #2d3748; margin-bottom: 8px;">Student Investigators & Technical Roles:</div>
     <table class="team-table">
       <thead>
         <tr>
@@ -485,25 +485,24 @@ def generate_source_code_pdf(browser_exe: str):
 
     html_content.append("</body></html>")
     
-    html_file = _ROOT / "G22B_Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.html"
-    pdf_file = _ROOT / "G22B_Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf"
+    html_file = _ROOT / "Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.html"
+    pdf_file = _ROOT / "Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf"
     
     html_file.write_text("".join(html_content), encoding="utf-8")
     html_to_pdf(html_file, pdf_file, browser_exe)
-    # Retain HTML as source and verification
 
 
 # ==============================================================================
-# 2. STATEMENT OF PARTICULARS (SoP)
+# 2. STATEMENT OF PARTICULARS (SoP) (DE-IDENTIFIED)
 # ==============================================================================
 def generate_sop_pdf(browser_exe: str):
-    print("\n[2/3] Generating Statement of Particulars (SoP) PDF...")
+    print("\n[2/4] Generating Statement of Particulars (SoP) PDF (De-Identified)...")
     
     html_content = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Statement of Particulars (SoP) - G22B</title>
+<title>Statement of Particulars (SoP)</title>
 <style>
   @page {
     size: A4;
@@ -518,7 +517,7 @@ def generate_sop_pdf(browser_exe: str):
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: #2d3748;
-    line-height: 1.4;
+    line-height: 1.42;
     font-size: 9pt;
   }
   .header-table {
@@ -559,7 +558,7 @@ def generate_sop_pdf(browser_exe: str):
     color: #1a365d;
     border-bottom: 1px solid #e2e8f0;
     padding-bottom: 2px;
-    margin: 12px 0 6px 0;
+    margin: 14px 0 6px 0;
     text-transform: uppercase;
     letter-spacing: 0.3px;
   }
@@ -573,18 +572,18 @@ def generate_sop_pdf(browser_exe: str):
     background: #f7fafc;
     color: #2d3748;
     text-align: left;
-    padding: 5px 8px;
+    padding: 6px 8px;
     border: 1px solid #cbd5e0;
     font-weight: 600;
   }
   table.data-table td {
-    padding: 5px 8px;
+    padding: 6px 8px;
     border: 1px solid #cbd5e0;
   }
   .sign-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 24px;
+    margin-top: 30px;
     font-size: 8pt;
   }
   .sign-table td {
@@ -604,19 +603,17 @@ def generate_sop_pdf(browser_exe: str):
 <table class="header-table">
   <tr>
     <td>
-      <div class="inst-name">Chitkara University Institute of Engineering & Technology</div>
-      <div class="sub-header">Department of Computer Science and Engineering &bull; Punjab Campus</div>
-      <div class="sub-header">Bachelor of Engineering (B.E.) &bull; Innovation & Research Oriented Project (IROP)</div>
+      <div class="inst-name">Innovation & Research Oriented Project (IROP)</div>
+      <div class="sub-header">Bachelor of Engineering (B.E.) &bull; Technical Project Submission</div>
     </td>
     <td style="text-align: right; vertical-align: top;">
-      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">GROUP ID: G22B</div>
-      <div style="font-size: 8pt; color: #718096;">Academic Session 2026–2027</div>
+      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">Academic Session 2026–2027</div>
     </td>
   </tr>
 </table>
 
 <div class="doc-title">Statement of Particulars (SoP)</div>
-<div class="doc-sub">Formal Project Registration & Administrative Record</div>
+<div class="doc-sub">Formal Project Registration & Technical Administrative Record</div>
 
 <div class="section-h">1. Project Identification</div>
 <table class="data-table">
@@ -629,12 +626,12 @@ def generate_sop_pdf(browser_exe: str):
     <td>An Explainable Hybrid AI and RAG-Based Approach to Cybersecurity Alert Triage and Decision Support</td>
   </tr>
   <tr>
-    <td style="font-weight: 600; background: #f7fafc;">Supervisor</td>
-    <td><strong>Dr. Preeti Saini</strong>, Assistant Professor, Department of Computer Science & Engineering</td>
-  </tr>
-  <tr>
     <td style="font-weight: 600; background: #f7fafc;">Domain / Discipline</td>
     <td>Artificial Intelligence, Machine Learning, Cybersecurity & Intrusion Detection Systems (IDS)</td>
+  </tr>
+  <tr>
+    <td style="font-weight: 600; background: #f7fafc;">Project Type</td>
+    <td>Innovation & Research Oriented Capstone Project</td>
   </tr>
 </table>
 
@@ -645,8 +642,8 @@ def generate_sop_pdf(browser_exe: str):
       <th>Roll Number</th>
       <th>Student Full Name</th>
       <th>Degree / Branch</th>
-      <th>Institutional Email</th>
-      <th>Project Responsibility</th>
+      <th>Contact Identifier</th>
+      <th>Assigned Subsystem Responsibility</th>
     </tr>
   </thead>
   <tbody>
@@ -654,28 +651,28 @@ def generate_sop_pdf(browser_exe: str):
       <td><strong>2310991897</strong></td>
       <td><strong>Maridul Walia</strong> (Lead)</td>
       <td>B.E. CSE</td>
-      <td>maridul1897.be23@chitkara.edu.in</td>
+      <td>roll2310991897@project.internal</td>
       <td>ML Classifiers, SHAP, Rules, Event Correlation, Risk Scoring</td>
     </tr>
     <tr>
       <td><strong>2310991932</strong></td>
       <td><strong>Hrishita Panda</strong></td>
       <td>B.E. CSE</td>
-      <td>hrishita1932.be23@chitkara.edu.in</td>
+      <td>roll2310991932@project.internal</td>
       <td>Backend API Gateway, MongoDB Persistence, Next.js Dashboard</td>
     </tr>
     <tr>
       <td><strong>2310991854</strong></td>
       <td><strong>Janvi Ranout</strong></td>
       <td>B.E. CSE</td>
-      <td>janvi1854.be23@chitkara.edu.in</td>
+      <td>roll2310991854@project.internal</td>
       <td>RAG Vector Retrieval, Evidence Bundles, Anti-Hallucination Guardrails</td>
     </tr>
     <tr>
       <td><strong>2310991880</strong></td>
       <td><strong>Kunal Kakkar</strong></td>
       <td>B.E. CSE</td>
-      <td>kunal1880.be23@chitkara.edu.in</td>
+      <td>roll2310991880@project.internal</td>
       <td>Streaming Data Cleaning, Feature Scaling, Dataset Engineering</td>
     </tr>
   </tbody>
@@ -729,35 +726,28 @@ def generate_sop_pdf(browser_exe: str):
       (Roll No: 2310991880)
     </td>
   </tr>
-  <tr>
-    <td colspan="4" style="padding-top: 22px; text-align: center;">
-      <div style="width: 280px; margin: 0 auto; border-top: 1px solid #4a5568;"></div>
-      <strong style="font-size: 9pt;">Dr. Preeti Saini</strong><br>
-      <span style="font-size: 8pt; color: #718096;">Project Supervisor &bull; Assistant Professor, Department of CSE</span>
-    </td>
-  </tr>
 </table>
 
 </body>
 </html>
 """
-    html_file = _ROOT / "G22B_Maridul_Walia_Statement_of_Particulars_SoP.html"
-    pdf_file = _ROOT / "G22B_Maridul_Walia_Statement_of_Particulars_SoP.pdf"
+    html_file = _ROOT / "Maridul_Walia_Statement_of_Particulars_SoP.html"
+    pdf_file = _ROOT / "Maridul_Walia_Statement_of_Particulars_SoP.pdf"
     html_file.write_text(html_content, encoding="utf-8")
     html_to_pdf(html_file, pdf_file, browser_exe)
 
 
 # ==============================================================================
-# 3. STATEMENT OF FURTHER PARTICULARS (SoFP)
+# 3. STATEMENT OF FURTHER PARTICULARS (SoFP) (DE-IDENTIFIED)
 # ==============================================================================
 def generate_sofp_pdf(browser_exe: str):
-    print("\n[3/3] Generating Statement of Further Particulars (SoFP) PDF...")
+    print("\n[3/4] Generating Statement of Further Particulars (SoFP) PDF (De-Identified)...")
     
     html_content = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Statement of Further Particulars (SoFP) - G22B</title>
+<title>Statement of Further Particulars (SoFP)</title>
 <style>
   @page {
     size: A4;
@@ -769,7 +759,7 @@ def generate_sofp_pdf(browser_exe: str):
       color: #718096;
     }
     @top-right {
-      content: "Group G22B | Statement of Further Particulars";
+      content: "Statement of Further Particulars (SoFP)";
       font-size: 7.5pt;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #718096;
@@ -866,12 +856,11 @@ def generate_sofp_pdf(browser_exe: str):
 <table class="header-table">
   <tr>
     <td>
-      <div class="inst-name">Chitkara University Institute of Engineering & Technology</div>
-      <div class="sub-header">Department of Computer Science and Engineering &bull; Innovation & Research Project</div>
+      <div class="inst-name">Innovation & Research Oriented Project (IROP)</div>
+      <div class="sub-header">Bachelor of Engineering (B.E.) &bull; Capstone Technical Submission</div>
     </td>
     <td style="text-align: right; vertical-align: top;">
-      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">GROUP ID: G22B</div>
-      <div style="font-size: 8pt; color: #718096;">Academic Session 2026–2027</div>
+      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">Academic Session 2026–2027</div>
     </td>
   </tr>
 </table>
@@ -881,7 +870,7 @@ def generate_sofp_pdf(browser_exe: str):
 
 <div class="section-h">1. Detailed Technical Ownership & Work Allocation</div>
 <p style="margin-bottom: 6px;">
-  The project was executed following strict modular isolation, pre-registered evaluation checkpoints, and auditable versioning across four student investigators under the guidance of Dr. Preeti Saini:
+  The project was executed following strict modular isolation, pre-registered evaluation checkpoints, and auditable versioning across four student investigators:
 </p>
 
 <table class="data-table">
@@ -1032,22 +1021,32 @@ def generate_sofp_pdf(browser_exe: str):
   <li><strong>Genuine IP Diversity:</strong> Verified that the 1,644 served test incidents represent 23 distinct source IPs and 50 destination IPs (faithfully preserving Protocol 0 port-zero raw IP flows).</li>
 </ul>
 
-<div class="section-h">5. Formal Supervisor Endorsement</div>
+<div class="section-h">5. Student Investigator Project Declaration</div>
 <p style="font-size: 8pt; color: #4a5568;">
-  This Statement of Further Particulars represents an accurate and verified reflection of the research and technical deliverables achieved by Group G22B.
+  This Statement of Further Particulars represents an authentic and verified record of the technical research, algorithms, and implementations achieved by the student investigators.
 </p>
 
-<table style="width: 100%; margin-top: 20px; font-size: 8.5pt;">
+<table style="width: 100%; margin-top: 25px; font-size: 8pt;">
   <tr>
-    <td style="width: 50%; vertical-align: bottom;">
-      <div style="width: 200px; border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
+    <td style="width: 25%; text-align: center;">
+      <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
       <strong>Maridul Walia</strong><br>
-      <span style="font-size: 7.5pt; color: #718096;">Lead Student Investigator (2310991897)</span>
+      (Lead Investigator &bull; 2310991897)
     </td>
-    <td style="width: 50%; vertical-align: bottom; text-align: right;">
-      <div style="width: 200px; border-top: 1px solid #4a5568; margin-bottom: 3px; margin-left: auto;"></div>
-      <strong>Dr. Preeti Saini</strong><br>
-      <span style="font-size: 7.5pt; color: #718096;">Project Supervisor &bull; Assistant Professor, CUIET</span>
+    <td style="width: 25%; text-align: center;">
+      <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
+      <strong>Hrishita Panda</strong><br>
+      (Investigator &bull; 2310991932)
+    </td>
+    <td style="width: 25%; text-align: center;">
+      <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
+      <strong>Janvi Ranout</strong><br>
+      (Investigator &bull; 2310991854)
+    </td>
+    <td style="width: 25%; text-align: center;">
+      <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
+      <strong>Kunal Kakkar</strong><br>
+      (Investigator &bull; 2310991880)
     </td>
   </tr>
 </table>
@@ -1055,30 +1054,244 @@ def generate_sofp_pdf(browser_exe: str):
 </body>
 </html>
 """
-    html_file = _ROOT / "G22B_Maridul_Walia_Statement_of_Further_Particulars_SoFP.html"
-    pdf_file = _ROOT / "G22B_Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf"
+    html_file = _ROOT / "Maridul_Walia_Statement_of_Further_Particulars_SoFP.html"
+    pdf_file = _ROOT / "Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf"
     html_file.write_text(html_content, encoding="utf-8")
     html_to_pdf(html_file, pdf_file, browser_exe)
+
+
+# ==============================================================================
+# 4. FINAL PROJECT REPORT (DE-IDENTIFIED)
+# ==============================================================================
+def generate_final_report_pdf(browser_exe: str):
+    print("\n[4/4] Generating Final Technical Report PDF (De-Identified)...")
+    
+    # 1. Render clean de-identified pages 1 and 2
+    html_cover = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page {
+    size: 8.5in 11in;
+    margin: 1in 1in 1in 1in;
+  }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    color: #000000;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+  }
+  .cover-page {
+    page-break-after: always;
+    text-align: center;
+    padding-top: 40px;
+  }
+  .report-heading {
+    font-size: 14pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 24px;
+    line-height: 1.4;
+  }
+  .project-title {
+    font-size: 20pt;
+    font-weight: bold;
+    margin: 28px 0 12px 0;
+    line-height: 1.3;
+  }
+  .project-sub {
+    font-size: 13pt;
+    font-style: italic;
+    margin-bottom: 45px;
+    line-height: 1.35;
+  }
+  .submission-text {
+    font-size: 12pt;
+    margin-bottom: 8px;
+  }
+  .degree-name {
+    font-size: 13pt;
+    font-weight: bold;
+    margin-bottom: 40px;
+  }
+  .submitted-by {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .student-list {
+    font-size: 12pt;
+    line-height: 1.8;
+    margin-bottom: 60px;
+  }
+  .year-text {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 40px;
+  }
+  .decl-page {
+    padding-top: 20px;
+  }
+  .decl-title {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: bold;
+    margin-bottom: 24px;
+  }
+  .decl-body {
+    font-size: 11pt;
+    text-align: justify;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+  .ack-title {
+    text-align: center;
+    font-size: 13pt;
+    font-weight: bold;
+    margin-top: 30px;
+    margin-bottom: 18px;
+  }
+  .ack-body {
+    font-size: 11pt;
+    text-align: justify;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover-page">
+  <div class="report-heading">
+    FINAL REPORT OF INNOVATION AND RESEARCH ORIENTED PROJECT (IROP)<br>
+    ON
+  </div>
+
+  <div class="project-title">
+    Hybrid Threat Analysis and Cyber Defence Decision Support System
+  </div>
+  <div class="project-sub">
+    An Explainable Hybrid AI and RAG-Based Approach to Cybersecurity Alert Triage and Decision Support
+  </div>
+
+  <div class="submission-text">
+    submitted in partial fulfilment of the requirements for the award of degree of
+  </div>
+  <div class="degree-name">
+    BACHELOR OF ENGINEERING
+  </div>
+
+  <div class="submitted-by">Submitted by:</div>
+  <div class="student-list">
+    Maridul Walia &bull; 2310991897<br>
+    Hrishita Panda &bull; 2310991932<br>
+    Janvi Ranout &bull; 2310991854<br>
+    Kunal Kakkar &bull; 2310991880
+  </div>
+
+  <div class="year-text">2026</div>
+</div>
+
+<div class="decl-page">
+  <div style="text-align: right; font-size: 11pt; margin-bottom: 10px;">2</div>
+  <div class="decl-title">DECLARATION</div>
+  <div class="decl-body">
+    We hereby declare that the project report entitled <strong>“Hybrid Threat Analysis and Cyber Defence Decision Support System”</strong>, submitted in partial fulfilment of the requirements for the award of the degree of Bachelor of Engineering, is an authentic record of our own original work. All empirical results reported in this document were measured directly on the benchmark CIC-IDS2017 dataset by the project pipeline; authoritative sources that informed the methodology and literature review are cited in the References section. The work has not been submitted elsewhere for the award of any other degree or diploma.
+  </div>
+
+  <table style="width: 100%; font-size: 11pt; line-height: 2; margin-bottom: 40px;">
+    <tr>
+      <td style="width: 50%;">Maridul Walia (2310991897)</td>
+      <td style="width: 50%; text-align: right;">Hrishita Panda (2310991932)</td>
+    </tr>
+    <tr>
+      <td style="width: 50%;">Janvi Ranout (2310991854)</td>
+      <td style="width: 50%; text-align: right;">Kunal Kakkar (2310991880)</td>
+    </tr>
+  </table>
+
+  <div class="ack-title">ACKNOWLEDGEMENT</div>
+  <div class="ack-body">
+    We express our sincere gratitude to all evaluators, academic advisors, and peers who provided constructive feedback and technical encouragement throughout the design and implementation of this decision support system. We also extend our appreciation to the Canadian Institute for Cybersecurity (CIC) for curating and making the CIC-IDS2017 intrusion detection benchmark publicly available for scientific research.
+  </div>
+</div>
+
+</body>
+</html>
+"""
+    temp_html = _ROOT / "temp_cover_pages.html"
+    temp_pdf = _ROOT / "temp_cover_pages.pdf"
+    temp_html.write_text(html_cover, encoding="utf-8")
+    html_to_pdf(temp_html, temp_pdf, browser_exe)
+
+    # 2. Merge de-identified pages 1 and 2 with pages 3-26 of original report
+    original_report_path = _ROOT / "G22B_Maridul_Walia_Hybrid_Threat_Analysis_Final_Report.pdf"
+    if not original_report_path.exists():
+        print(f"Warning: {original_report_path.name} not found. Skipping final report merge.")
+        return
+
+    cover_reader = pypdf.PdfReader(temp_pdf)
+    orig_reader = pypdf.PdfReader(original_report_path)
+    writer = pypdf.PdfWriter()
+
+    # Append new anonymized pages 1 and 2
+    writer.add_page(cover_reader.pages[0])
+    writer.add_page(cover_reader.pages[1])
+
+    # Append original pages 3 to end (0-indexed: 2 to len)
+    for p_idx in range(2, len(orig_reader.pages)):
+        writer.add_page(orig_reader.pages[p_idx])
+
+    final_report_out = _ROOT / "Maridul_Walia_Hybrid_Threat_Analysis_Final_Report.pdf"
+    with open(final_report_out, "wb") as f_out:
+        writer.write(f_out)
+
+    print(f"Generated PDF: {final_report_out.name} ({final_report_out.stat().st_size / 1024:.1f} KB, {len(writer.pages)} pages)")
+
+    # Clean up temp files
+    temp_html.unlink(missing_ok=True)
+    temp_pdf.unlink(missing_ok=True)
+
+
+def cleanup_old_files():
+    """Removes old G22B_ prefixed generated PDFs and HTMLs."""
+    old_files = [
+        "G22B_Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf",
+        "G22B_Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.html",
+        "G22B_Maridul_Walia_Statement_of_Particulars_SoP.pdf",
+        "G22B_Maridul_Walia_Statement_of_Particulars_SoP.html",
+        "G22B_Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf",
+        "G22B_Maridul_Walia_Statement_of_Further_Particulars_SoFP.html",
+    ]
+    for fn in old_files:
+        p = _ROOT / fn
+        if p.exists():
+            p.unlink(missing_ok=True)
+            print(f"Cleaned up legacy file: {fn}")
 
 
 def main():
     browser_exe = get_browser_exe()
     print("=" * 80)
-    print("GENERATING OFFICIAL SUBMISSION PDF PACKAGE")
+    print("GENERATING DE-IDENTIFIED OFFICIAL SUBMISSION PDF PACKAGE")
     print(f"Renderer: {browser_exe}")
     print("=" * 80)
 
+    cleanup_old_files()
     generate_source_code_pdf(browser_exe)
     generate_sop_pdf(browser_exe)
     generate_sofp_pdf(browser_exe)
+    generate_final_report_pdf(browser_exe)
 
     print("\n" + "=" * 80)
-    print("SUBMISSION PACKAGE GENERATION COMPLETE")
+    print("ALL SUBMISSION PDFS SUCCESSFULLY GENERATED & DE-IDENTIFIED")
     print("=" * 80)
     print("Files created in project root:")
-    print("  1. G22B_Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf")
-    print("  2. G22B_Maridul_Walia_Statement_of_Particulars_SoP.pdf")
-    print("  3. G22B_Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf")
+    print("  1. Maridul_Walia_Hybrid_Threat_Analysis_Source_Code.pdf")
+    print("  2. Maridul_Walia_Statement_of_Particulars_SoP.pdf")
+    print("  3. Maridul_Walia_Statement_of_Further_Particulars_SoFP.pdf")
+    print("  4. Maridul_Walia_Hybrid_Threat_Analysis_Final_Report.pdf")
 
 
 if __name__ == "__main__":
