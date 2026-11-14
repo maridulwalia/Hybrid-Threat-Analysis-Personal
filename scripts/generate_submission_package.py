@@ -40,6 +40,7 @@ def html_to_pdf(html_path: Path, pdf_path: Path, browser_exe: str):
         browser_exe,
         "--headless",
         "--disable-gpu",
+        "--no-pdf-header-footer",
         "--run-all-compositor-stages-before-draw",
         f"--print-to-pdf={pdf_path.resolve()}",
         html_path.resolve().as_uri(),
@@ -379,16 +380,13 @@ def generate_source_code_pdf(browser_exe: str):
 <body>
 
 <div class="cover-page">
-  <div class="inst-header">Innovation & Research Oriented Project (IROP)</div>
-  <div class="inst-dept">Bachelor of Engineering &bull; Academic Session 2026–2027</div>
-  
   <div class="doc-badge">Source Code Compendium</div>
   
   <h1 class="project-title">Hybrid Threat Analysis and Cyber Defence Decision Support System</h1>
   <div class="project-sub">An Explainable Hybrid AI and RAG-Based Approach to Cybersecurity Alert Triage and Decision Support</div>
 
   <div class="details-card">
-    <div style="font-weight: 700; color: #2d3748; margin-bottom: 8px;">Student Investigators & Technical Roles:</div>
+    <div style="font-weight: 700; color: #2d3748; margin-bottom: 8px;">Technical Investigators & Subsystem Ownership:</div>
     <table class="team-table">
       <thead>
         <tr>
@@ -603,17 +601,17 @@ def generate_sop_pdf(browser_exe: str):
 <table class="header-table">
   <tr>
     <td>
-      <div class="inst-name">Innovation & Research Oriented Project (IROP)</div>
-      <div class="sub-header">Bachelor of Engineering (B.E.) &bull; Technical Project Submission</div>
+      <div class="inst-name">Technical Project Specification</div>
+      <div class="sub-header">Cybersecurity Decision Support System Architecture</div>
     </td>
     <td style="text-align: right; vertical-align: top;">
-      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">Academic Session 2026–2027</div>
+      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">Reference: CDS-ARCH</div>
     </td>
   </tr>
 </table>
 
 <div class="doc-title">Statement of Particulars (SoP)</div>
-<div class="doc-sub">Formal Project Registration & Technical Administrative Record</div>
+<div class="doc-sub">Formal Technical Project Registration & Administrative Record</div>
 
 <div class="section-h">1. Project Identification</div>
 <table class="data-table">
@@ -630,8 +628,8 @@ def generate_sop_pdf(browser_exe: str):
     <td>Artificial Intelligence, Machine Learning, Cybersecurity & Intrusion Detection Systems (IDS)</td>
   </tr>
   <tr>
-    <td style="font-weight: 600; background: #f7fafc;">Project Type</td>
-    <td>Innovation & Research Oriented Capstone Project</td>
+    <td style="font-weight: 600; background: #f7fafc;">Architecture Type</td>
+    <td>Decoupled Multi-Stage Decision Support Pipeline</td>
   </tr>
 </table>
 
@@ -641,7 +639,7 @@ def generate_sop_pdf(browser_exe: str):
     <tr>
       <th>Roll Number</th>
       <th>Student Full Name</th>
-      <th>Degree / Branch</th>
+      <th>Specialization Track</th>
       <th>Contact Identifier</th>
       <th>Assigned Subsystem Responsibility</th>
     </tr>
@@ -650,28 +648,28 @@ def generate_sop_pdf(browser_exe: str):
     <tr>
       <td><strong>2310991897</strong></td>
       <td><strong>Maridul Walia</strong> (Lead)</td>
-      <td>B.E. CSE</td>
+      <td>Machine Learning & Systems</td>
       <td>roll2310991897@project.internal</td>
       <td>ML Classifiers, SHAP, Rules, Event Correlation, Risk Scoring</td>
     </tr>
     <tr>
       <td><strong>2310991932</strong></td>
       <td><strong>Hrishita Panda</strong></td>
-      <td>B.E. CSE</td>
+      <td>Full-Stack Engineering</td>
       <td>roll2310991932@project.internal</td>
       <td>Backend API Gateway, MongoDB Persistence, Next.js Dashboard</td>
     </tr>
     <tr>
       <td><strong>2310991854</strong></td>
       <td><strong>Janvi Ranout</strong></td>
-      <td>B.E. CSE</td>
+      <td>AI Safety & Vector Retrieval</td>
       <td>roll2310991854@project.internal</td>
       <td>RAG Vector Retrieval, Evidence Bundles, Anti-Hallucination Guardrails</td>
     </tr>
     <tr>
       <td><strong>2310991880</strong></td>
       <td><strong>Kunal Kakkar</strong></td>
-      <td>B.E. CSE</td>
+      <td>Data Pipeline Engineering</td>
       <td>roll2310991880@project.internal</td>
       <td>Streaming Data Cleaning, Feature Scaling, Dataset Engineering</td>
     </tr>
@@ -698,9 +696,9 @@ def generate_sop_pdf(browser_exe: str):
   </tr>
 </table>
 
-<div class="section-h">4. Candidate Declarations & Academic Integrity Sign-Off</div>
+<div class="section-h">4. Candidate Declarations & Technical Integrity Sign-Off</div>
 <p style="font-size: 8pt; color: #4a5568; margin-bottom: 14px;">
-  We hereby certify that the particulars furnished above are true and complete. This research represents an original investigation conducted in partial fulfillment of the requirements for the award of Bachelor of Engineering. All empirical metrics reported were derived directly from the verified pipeline on the CIC-IDS2017 dataset without synthetic fabrication.
+  We hereby certify that the particulars furnished above are true and complete. This research represents an original technical investigation and authentic engineering implementation. All empirical metrics reported were derived directly from the verified pipeline on the CIC-IDS2017 dataset without synthetic fabrication.
 </p>
 
 <table class="sign-table">
@@ -856,17 +854,17 @@ def generate_sofp_pdf(browser_exe: str):
 <table class="header-table">
   <tr>
     <td>
-      <div class="inst-name">Innovation & Research Oriented Project (IROP)</div>
-      <div class="sub-header">Bachelor of Engineering (B.E.) &bull; Capstone Technical Submission</div>
+      <div class="inst-name">Statement of Further Particulars (SoFP)</div>
+      <div class="sub-header">Technical Architecture, Division of Work & Empirical Benchmarks</div>
     </td>
     <td style="text-align: right; vertical-align: top;">
-      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">Academic Session 2026–2027</div>
+      <div style="font-weight: 700; color: #2b6cb0; font-size: 10.5pt;">Reference: CDS-ARCH</div>
     </td>
   </tr>
 </table>
 
-<div class="doc-title">Statement of Further Particulars (SoFP)</div>
-<div class="doc-sub">Technical Architecture, Division of Work, Algorithmic Innovations & Integrity Audit</div>
+<div class="doc-title">Technical Implementation Particulars</div>
+<div class="doc-sub">Architecture Decomposition, Division of Ownership, Algorithmic Innovations & Integrity Audit</div>
 
 <div class="section-h">1. Detailed Technical Ownership & Work Allocation</div>
 <p style="margin-bottom: 6px;">
@@ -1164,7 +1162,7 @@ def generate_final_report_pdf(browser_exe: str):
 
 <div class="cover-page">
   <div class="report-heading">
-    FINAL REPORT OF INNOVATION AND RESEARCH ORIENTED PROJECT (IROP)<br>
+    TECHNICAL PROJECT REPORT<br>
     ON
   </div>
 
@@ -1175,29 +1173,20 @@ def generate_final_report_pdf(browser_exe: str):
     An Explainable Hybrid AI and RAG-Based Approach to Cybersecurity Alert Triage and Decision Support
   </div>
 
-  <div class="submission-text">
-    submitted in partial fulfilment of the requirements for the award of degree of
-  </div>
-  <div class="degree-name">
-    BACHELOR OF ENGINEERING
-  </div>
-
-  <div class="submitted-by">Submitted by:</div>
+  <div class="submitted-by">Project Authors:</div>
   <div class="student-list">
     Maridul Walia &bull; 2310991897<br>
     Hrishita Panda &bull; 2310991932<br>
     Janvi Ranout &bull; 2310991854<br>
     Kunal Kakkar &bull; 2310991880
   </div>
-
-  <div class="year-text">2026</div>
 </div>
 
 <div class="decl-page">
   <div style="text-align: right; font-size: 11pt; margin-bottom: 10px;">2</div>
   <div class="decl-title">DECLARATION</div>
   <div class="decl-body">
-    We hereby declare that the project report entitled <strong>“Hybrid Threat Analysis and Cyber Defence Decision Support System”</strong>, submitted in partial fulfilment of the requirements for the award of the degree of Bachelor of Engineering, is an authentic record of our own original work. All empirical results reported in this document were measured directly on the benchmark CIC-IDS2017 dataset by the project pipeline; authoritative sources that informed the methodology and literature review are cited in the References section. The work has not been submitted elsewhere for the award of any other degree or diploma.
+    We hereby declare that the technical report entitled <strong>“Hybrid Threat Analysis and Cyber Defence Decision Support System”</strong> is an authentic record of our own original engineering research and implementation. All empirical results reported in this document were measured directly on the benchmark CIC-IDS2017 dataset by the project pipeline; authoritative sources that informed the methodology and literature review are cited in the References section. The work has not been submitted elsewhere for any other award or external publication.
   </div>
 
   <table style="width: 100%; font-size: 11pt; line-height: 2; margin-bottom: 40px;">

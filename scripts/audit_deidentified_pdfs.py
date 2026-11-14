@@ -12,7 +12,10 @@ pdfs = [
     'Maridul_Walia_Hybrid_Threat_Analysis_Final_Report.pdf'
 ]
 
-keywords = ['Chitkara', 'CUIET', 'Preeti', 'Saini', 'G22B', 'Department of', 'Supervisor', 'chitkara.edu.in']
+keywords = [
+    'Chitkara', 'CUIET', 'Preeti', 'Saini', 'G22B', 'Department of', 'Supervisor', 'chitkara.edu.in',
+    'bachelor of engineering', 'irop', 'academic session', 'academic year 2026'
+]
 
 print('=' * 75)
 print('AUDITING GENERATED PDFS FOR FORBIDDEN IDENTIFIERS')
@@ -36,3 +39,4 @@ for pdf in pdfs:
 print('\n' + '=' * 75)
 print(f'AUDIT COMPLETE: Total Violations = {total_violations}')
 print('=' * 75)
+
