@@ -104,7 +104,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 1,
             "title": "Data Ingestion & Cleaning Pipeline",
-            "author": "Kunal Kakkar (2310991880)",
+            "author": "Kunal Kakkar",
             "role": "Data Engineer",
             "rel_path": "ml_service/src/clean.py",
             "desc": "3-pass chunked streaming reader, NaN/Inf rate sanitization, 128-bit MD5 cross-file deduplication under 8 GB RAM constraint."
@@ -112,7 +112,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 2,
             "title": "Feature Engineering & Stratified Partitioning",
-            "author": "Kunal Kakkar (2310991880)",
+            "author": "Kunal Kakkar",
             "role": "Data Engineer",
             "rel_path": "ml_service/src/feature_engineer.py",
             "desc": "float32 precision optimization, StandardScaler fit on train partition, stratified 80/20 split, snappy-compressed Parquet export."
@@ -120,7 +120,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 3,
             "title": "Supervised Baseline Classifier: Bagged Random Forest",
-            "author": "Maridul Walia (2310991897)",
+            "author": "Maridul Walia",
             "role": "Project Lead & ML Engineer",
             "rel_path": "ml_service/src/train_rf.py",
             "desc": "LightGBM histogram bagging mode (boosting_type='rf', bagging_fraction=0.8, bagging_freq=1) ensuring sub-550 MB memory usage."
@@ -128,7 +128,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 4,
             "title": "Supervised Primary Classifier: XGBoost Histogram Boosting",
-            "author": "Maridul Walia (2310991897)",
+            "author": "Maridul Walia",
             "role": "Project Lead & ML Engineer",
             "rel_path": "ml_service/src/train_xgb.py",
             "desc": "Histogram gradient-boosted tree classifier (tree_method='hist') achieving 99.86% multiclass accuracy and 0.095% FPR."
@@ -136,7 +136,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 5,
             "title": "Deterministic Security Rule Engine & Complementarity",
-            "author": "Maridul Walia (2310991897)",
+            "author": "Maridul Walia",
             "role": "Project Lead & ML Engineer",
             "rel_path": "ml_service/src/rules/rule_engine.py",
             "desc": "Deterministic R104 port brute-force evaluator with 4-way complementarity matrix (Cat A both, Cat B ML only, Cat C rules only, Cat D neither)."
@@ -144,7 +144,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 6,
             "title": "Explainable AI (XAI): SHAP Feature Attribution",
-            "author": "Maridul Walia (2310991897)",
+            "author": "Maridul Walia",
             "role": "Project Lead & ML Engineer",
             "rel_path": "ml_service/src/shap_explain.py",
             "desc": "TreeExplainer local and global attribution extraction, additivity validation, and top-k feature watermark generator for decision support."
@@ -152,7 +152,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 7,
             "title": "Temporal Event Correlator & Sessionizer",
-            "author": "Maridul Walia (2310991897)",
+            "author": "Maridul Walia",
             "role": "Project Lead & ML Engineer",
             "rel_path": "ml_service/src/correlation/correlator.py",
             "desc": "Ground-truth-blind sliding-gap sessionizer (gap_seconds=300.0) grouping alerts by (SrcIP, DstIP, DstPort) tuple, achieving 26.1x alert reduction."
@@ -160,7 +160,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 8,
             "title": "Calibrated Incident Risk Scoring Formulation",
-            "author": "Maridul Walia (2310991897)",
+            "author": "Maridul Walia",
             "role": "Project Lead & ML Engineer",
             "rel_path": "ml_service/src/risk/risk_scorer.py",
             "desc": "Normalized convex combination (w1*C_ML + w2*Sev + w3*S_vol + w4*B_rule) in [0, 100] with volume saturation at N_ref=25 flows."
@@ -168,7 +168,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 9,
             "title": "RAG Dense Vector Retrieval & Technique Mapping",
-            "author": "Janvi Ranout (2310991854)",
+            "author": "Janvi Ranout",
             "role": "RAG & Safety Engineer",
             "rel_path": "ml_service/src/rag/retriever.py",
             "desc": "Offline MiniLM-L6-v2 vector embeddings, persistent ChromaDB integration, and MITRE ATT&CK / NIST SP 800-61 r3 technique mapping."
@@ -176,7 +176,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 10,
             "title": "Canonical Evidence Bundle Construction & Hashing",
-            "author": "Janvi Ranout (2310991854)",
+            "author": "Janvi Ranout",
             "role": "RAG & Safety Engineer",
             "rel_path": "ml_service/src/llm/bundle_builder.py",
             "desc": "Zero ground-truth leakage bundle builder, deterministic canonical SHA-256 hash generation, and structured citation key indexing."
@@ -184,7 +184,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 11,
             "title": "Claim-Level AST Validator & Anti-Hallucination Scanner",
-            "author": "Janvi Ranout (2310991854)",
+            "author": "Janvi Ranout",
             "role": "RAG & Safety Engineer",
             "rel_path": "ml_service/src/llm/validator.py",
             "desc": "Deterministic AST/regex validator enforcing citation grounding, entity hallucination scanning, and adversarial injection rejection."
@@ -192,7 +192,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 12,
             "title": "Backend Operational Incident Data Model (Schema v1.1)",
-            "author": "Hrishita Panda (2310991932)",
+            "author": "Hrishita Panda",
             "role": "Full-Stack Engineer",
             "rel_path": "backend/src/models/Incident.js",
             "desc": "Mongoose schema enforcing strict IPv4 regex validation, port range boundaries [0, 65535], and zero synthetic default values."
@@ -200,7 +200,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 13,
             "title": "Gateway Orchestration & Fail-Safe Controller",
-            "author": "Hrishita Panda (2310991932)",
+            "author": "Hrishita Panda",
             "role": "Full-Stack Engineer",
             "rel_path": "backend/src/controllers/incidentController.js",
             "desc": "Express gateway orchestrating incident pagination, triage status mutation, decision support proxying, and HTTP 207 degraded mode."
@@ -208,7 +208,7 @@ def generate_source_code_pdf(browser_exe: str):
         {
             "num": 14,
             "title": "Analyst Incident Triage Interface View",
-            "author": "Hrishita Panda (2310991932)",
+            "author": "Hrishita Panda",
             "role": "Full-Stack Engineer",
             "rel_path": "frontend/app/incidents/[id]/page.tsx",
             "desc": "Next.js 16 reactive UI presenting composite risk score alongside semantic severity tier, SHAP features, and citation-anchored guidance."
@@ -390,29 +390,24 @@ def generate_source_code_pdf(browser_exe: str):
     <table class="team-table">
       <thead>
         <tr>
-          <th>Roll No</th>
-          <th>Student Name</th>
+          <th style="width: 30%;">Student Investigator</th>
           <th>Assigned Subsystems & Technical Ownership</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>2310991897</strong></td>
-          <td><strong>Maridul Walia</strong> (Lead)</td>
+          <td><strong>Maridul Walia</strong> (Lead Investigator)</td>
           <td>Supervised ML (RF & XGBoost), Security Rules, Event Correlation, Risk Scoring</td>
         </tr>
         <tr>
-          <td><strong>2310991932</strong></td>
           <td><strong>Hrishita Panda</strong></td>
           <td>Express API Gateway, MongoDB Mongoose Schema, Next.js 16 UI Dashboard</td>
         </tr>
         <tr>
-          <td><strong>2310991854</strong></td>
           <td><strong>Janvi Ranout</strong></td>
           <td>ChromaDB RAG Knowledge Base, Canonical Evidence Bundles, AST Guardrails</td>
         </tr>
         <tr>
-          <td><strong>2310991880</strong></td>
           <td><strong>Kunal Kakkar</strong></td>
           <td>Streaming Data Cleaning, Duplicate Elimination, float32 Feature Pipeline</td>
         </tr>
@@ -637,7 +632,6 @@ def generate_sop_pdf(browser_exe: str):
 <table class="data-table">
   <thead>
     <tr>
-      <th>Roll Number</th>
       <th>Student Full Name</th>
       <th>Specialization Track</th>
       <th>Contact Identifier</th>
@@ -646,31 +640,27 @@ def generate_sop_pdf(browser_exe: str):
   </thead>
   <tbody>
     <tr>
-      <td><strong>2310991897</strong></td>
-      <td><strong>Maridul Walia</strong> (Lead)</td>
+      <td><strong>Maridul Walia</strong> (Lead Investigator)</td>
       <td>Machine Learning & Systems</td>
-      <td>roll2310991897@project.internal</td>
+      <td>maridul.walia@project.internal</td>
       <td>ML Classifiers, SHAP, Rules, Event Correlation, Risk Scoring</td>
     </tr>
     <tr>
-      <td><strong>2310991932</strong></td>
       <td><strong>Hrishita Panda</strong></td>
       <td>Full-Stack Engineering</td>
-      <td>roll2310991932@project.internal</td>
+      <td>hrishita.panda@project.internal</td>
       <td>Backend API Gateway, MongoDB Persistence, Next.js Dashboard</td>
     </tr>
     <tr>
-      <td><strong>2310991854</strong></td>
       <td><strong>Janvi Ranout</strong></td>
       <td>AI Safety & Vector Retrieval</td>
-      <td>roll2310991854@project.internal</td>
+      <td>janvi.ranout@project.internal</td>
       <td>RAG Vector Retrieval, Evidence Bundles, Anti-Hallucination Guardrails</td>
     </tr>
     <tr>
-      <td><strong>2310991880</strong></td>
       <td><strong>Kunal Kakkar</strong></td>
       <td>Data Pipeline Engineering</td>
-      <td>roll2310991880@project.internal</td>
+      <td>kunal.kakkar@project.internal</td>
       <td>Streaming Data Cleaning, Feature Scaling, Dataset Engineering</td>
     </tr>
   </tbody>
@@ -706,22 +696,22 @@ def generate_sop_pdf(browser_exe: str):
     <td style="width: 25%;">
       <div class="sign-line"></div>
       <strong>Maridul Walia</strong><br>
-      (Roll No: 2310991897)
+      (Lead Investigator)
     </td>
     <td style="width: 25%;">
       <div class="sign-line"></div>
       <strong>Hrishita Panda</strong><br>
-      (Roll No: 2310991932)
+      (Investigator)
     </td>
     <td style="width: 25%;">
       <div class="sign-line"></div>
       <strong>Janvi Ranout</strong><br>
-      (Roll No: 2310991854)
+      (Investigator)
     </td>
     <td style="width: 25%;">
       <div class="sign-line"></div>
       <strong>Kunal Kakkar</strong><br>
-      (Roll No: 2310991880)
+      (Investigator)
     </td>
   </tr>
 </table>
@@ -881,7 +871,7 @@ def generate_sofp_pdf(browser_exe: str):
   </thead>
   <tbody>
     <tr>
-      <td><strong>Maridul Walia</strong><br>(2310991897 &bull; Lead)</td>
+      <td><strong>Maridul Walia</strong><br>(Lead Investigator)</td>
       <td>
         &bull; ML Baseline (LightGBM Random Forest)<br>
         &bull; Primary Classifier (XGBoost Hist)<br>
@@ -895,7 +885,7 @@ def generate_sofp_pdf(browser_exe: str):
       </td>
     </tr>
     <tr>
-      <td><strong>Kunal Kakkar</strong><br>(2310991880)</td>
+      <td><strong>Kunal Kakkar</strong><br>(Investigator)</td>
       <td>
         &bull; Data Cleaning & Ingestion Pipeline<br>
         &bull; 128-bit Deduplication Engine<br>
@@ -907,7 +897,7 @@ def generate_sofp_pdf(browser_exe: str):
       </td>
     </tr>
     <tr>
-      <td><strong>Janvi Ranout</strong><br>(2310991854)</td>
+      <td><strong>Janvi Ranout</strong><br>(Investigator)</td>
       <td>
         &bull; ChromaDB Vector Knowledge Base<br>
         &bull; ATT&CK / NIST Technique Mapping<br>
@@ -919,7 +909,7 @@ def generate_sofp_pdf(browser_exe: str):
       </td>
     </tr>
     <tr>
-      <td><strong>Hrishita Panda</strong><br>(2310991932)</td>
+      <td><strong>Hrishita Panda</strong><br>(Investigator)</td>
       <td>
         &bull; Express API Gateway Orchestration<br>
         &bull; MongoDB Mongoose Schema v1.1<br>
@@ -1029,22 +1019,22 @@ def generate_sofp_pdf(browser_exe: str):
     <td style="width: 25%; text-align: center;">
       <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
       <strong>Maridul Walia</strong><br>
-      (Lead Investigator &bull; 2310991897)
+      (Lead Investigator)
     </td>
     <td style="width: 25%; text-align: center;">
       <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
       <strong>Hrishita Panda</strong><br>
-      (Investigator &bull; 2310991932)
+      (Investigator)
     </td>
     <td style="width: 25%; text-align: center;">
       <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
       <strong>Janvi Ranout</strong><br>
-      (Investigator &bull; 2310991854)
+      (Investigator)
     </td>
     <td style="width: 25%; text-align: center;">
       <div style="border-top: 1px solid #4a5568; margin-bottom: 3px;"></div>
       <strong>Kunal Kakkar</strong><br>
-      (Investigator &bull; 2310991880)
+      (Investigator)
     </td>
   </tr>
 </table>
@@ -1175,10 +1165,10 @@ def generate_final_report_pdf(browser_exe: str):
 
   <div class="submitted-by">Project Authors:</div>
   <div class="student-list">
-    Maridul Walia &bull; 2310991897<br>
-    Hrishita Panda &bull; 2310991932<br>
-    Janvi Ranout &bull; 2310991854<br>
-    Kunal Kakkar &bull; 2310991880
+    Maridul Walia (Lead)<br>
+    Hrishita Panda<br>
+    Janvi Ranout<br>
+    Kunal Kakkar
   </div>
 </div>
 
@@ -1191,12 +1181,12 @@ def generate_final_report_pdf(browser_exe: str):
 
   <table style="width: 100%; font-size: 11pt; line-height: 2; margin-bottom: 40px;">
     <tr>
-      <td style="width: 50%;">Maridul Walia (2310991897)</td>
-      <td style="width: 50%; text-align: right;">Hrishita Panda (2310991932)</td>
+      <td style="width: 50%;">Maridul Walia (Lead Investigator)</td>
+      <td style="width: 50%; text-align: right;">Hrishita Panda (Investigator)</td>
     </tr>
     <tr>
-      <td style="width: 50%;">Janvi Ranout (2310991854)</td>
-      <td style="width: 50%; text-align: right;">Kunal Kakkar (2310991880)</td>
+      <td style="width: 50%;">Janvi Ranout (Investigator)</td>
+      <td style="width: 50%; text-align: right;">Kunal Kakkar (Investigator)</td>
     </tr>
   </table>
 
