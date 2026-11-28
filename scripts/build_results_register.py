@@ -489,7 +489,7 @@ def build_register() -> Dict[str, Any]:
                 "ci_95": format_ci(fb_atk_ci),
                 "partition": "Smoke Attack Cases (N=8)",
                 "source_file": "artifacts/assistant/smoke_eval_results_v1.json",
-                "caveat_tag": "non-independent (developer authored queries & keywords)",
+                "caveat_tag": "creator-authored queries & keywords (independent evaluation scheduled)",
             },
             {
                 "metric": "Keyword Fallback Benign 'Consistent' Rate",

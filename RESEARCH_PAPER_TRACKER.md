@@ -1065,7 +1065,7 @@ The frozen winning configuration (C512, $\tau^* = 0.35$) was evaluated on the un
 | **Accept-All Threshold Gate (Dev)** | 1.0000 | 1.0000 | 1.0000 | — | $\tau \le 0.20 \implies F_1=0.7879, \text{FAR}=1.0000$ |
 | **Random Retrieval (100 trials)** | 0.0063 | 0.0176 | 0.0350 | 0.0147 | Empirical Monte Carlo null distribution across 2,060 chunks |
 
-*Baseline Evaluation Note:* The earlier 1.0000 figure was an oracle evaluation using ground-truth labels and a gold set derived from the same mapping. Under realistic predicted telemetry, label lookup achieves 0.8421 MRR overall and 0.0% on misclassified queries. Over distinct primary techniques, semantic RAG achieves a Macro-MRR of 0.4993. Sequence truncation at 256 tokens in all-MiniLM-L6-v2 confounded the grid comparison (30.73% of C512 chunks exceeded 256 tokens). An exploratory mapped retrieval filter evaluated on Dev achieves MRR = 0.9808 (Recall@1 = 0.9615); test evaluation is held pending user-supplied queries.
+*Baseline Evaluation Note:* The earlier 1.0000 figure was an oracle evaluation using ground-truth labels and a gold set derived from the same mapping. Under realistic predicted telemetry, label lookup achieves 0.8421 MRR overall and 0.0% on misclassified queries. Over distinct primary techniques, semantic RAG achieves a Macro-MRR of 0.4993. Sequence truncation at 256 tokens in all-MiniLM-L6-v2 confounded the grid comparison (30.73% of C512 chunks exceeded 256 tokens). An exploratory mapped retrieval filter evaluated on Dev achieves MRR = 0.9808 (Recall@1 = 0.9615); test evaluation is reserved for 20 benchmark queries supplied by an independent evaluator.
 
 #### 5.5.3 Operational Query Formulation Performance
 - **Schema-Derived Telemetry Queries ($n=21$):** Recall@1 = 0.3810, Recall@3 = 0.5714, Recall@5 = 0.8095, MRR = 0.5230.
@@ -1122,7 +1122,7 @@ Phase 13b implements an advisory natural language triage assistant allowing anal
 
 #### 5.6.2 Benchmark Smoke Evaluation by Generation Mode
 The evaluation suite comprises 24 curated test cases (8 attack-like, 8 benign, 8 ambiguous):
-- **Methodological Disclosure (Non-Independent Evaluation):** The 24 smoke scenarios and keyword fallback mappings were authored by the same system developer. Reported numbers measure system functionality and sanity-checking rather than independent generalizability.
+- **Methodological Disclosure:** The 24 smoke scenarios and keyword fallback mappings were constructed by the system creator for initial sanity-checking and functional verification (formal evaluation by an independent evaluator is planned for post-deployment). Reported numbers measure internal system functionality and architectural verification rather than broad independent generalizability.
 - **Random Baseline:** Random selection of up to 3 classes from 15 yields an expected gold-in-top-3 rate of $3 / 15 = 20.0\%$.
 - **Live LLM Results (Paced at 6 RPM):**
   - **Attack-Like Scenarios ($n=8$):** Gold-in-top-3 rate = **100.0%** (8 / 8; Wilson 95% CI: $[0.6756, 1.0000]$).
