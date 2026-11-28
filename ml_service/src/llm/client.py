@@ -97,6 +97,8 @@ class LLMClientAdapter:
     def _get_generation_config(self) -> Dict[str, Any]:
         """Return model-specific generation parameters."""
         raw_schema = DecisionOutput.model_json_schema()
+        if "properties" in raw_schema and "evidence_bundle" in raw_schema["properties"]:
+            del raw_schema["properties"]["evidence_bundle"]
         schema = self._dereference_schema(raw_schema)
 
         config: Dict[str, Any] = {
@@ -213,6 +215,7 @@ class LLMClientAdapter:
                 v_res = validator.validate(raw_response)
 
             if v_res.valid and v_res.output is not None:
+                v_res.output.evidence_bundle = bundle.get("items", {})
                 record = EvaluatedDecisionRecord(
                     generation_mode=GenerationMode.LLM,
                     model_id=self.model_id,

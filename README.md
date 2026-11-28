@@ -205,6 +205,19 @@ memory-efficient training; XGBoost uses `tree_method='hist'` for the same reason
 
 ---
 
+## Phase 13b Analyst Assistant & Evaluation Honesty Disclosure
+
+The advisory free-text Analyst Assistant (`/assistant`) maps raw analyst activity observations (≤ 1,500 characters) to MITRE ATT&CK techniques and NIST SP 800-61r3 incident response guidance.
+
+**Methodological & Evaluation Disclosures:**
+1. **Developer-Authored Smoke Cases:** The 24 smoke evaluation test cases (8 attacks, 8 benign/non-attacks, 8 prompt injection adversaries) and keyword dictionaries were written by the same developer (non-independent evaluation).
+2. **Baseline Comparison:** Random-top-3 baseline among the 15 candidate labels is $3/15 = 20.00\%$.
+3. **Non-Attack Discrimination:** The pooled non-attack rejection rate was 4/16 (25.00%, 95% Wilson score confidence interval: $[10.18\%, 49.50\%]$).
+4. **LLM Path Limitation:** The live LLM generation path was not systematically benchmarked for this assistant component, and no prompt-injection robustness claims are asserted for the LLM path.
+5. **Architectural Non-Detection Principle:** The assistant serves purely advisory reference mappings and never predicts "benign/safe", never creates incidents, and never alters quantitative risk scores.
+
+---
+
 ## References
 
 - Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.

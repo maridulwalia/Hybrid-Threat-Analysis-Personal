@@ -147,5 +147,58 @@ class TestFastAPIEndpoints(unittest.TestCase):
         self.assertIn("top_negative_contributions", data["shap_top_5"])
 
 
+    def test_top2_evidence_bundle_serving(self):
+        """Verify real top-2 wiring from incident_top2_v1.parquet at serving time."""
+        # Incident 740 (FTP-Patator attack)
+        inc_740 = {
+            "incident_id": 740,
+            "source_ip": "172.16.0.1",
+            "destination_ip": "192.168.10.50",
+            "destination_port": 21,
+            "duration_s": 120.0,
+            "flow_count": 28,
+            "primary_threat": "FTP-Patator",
+            "severity_tier": "Medium",
+            "risk_score": 97.99,
+            "mean_ml_confidence": 0.9996,
+            "has_rule_hit": True,
+            "sub_scores": {"c_ml_contrib": 29.99, "sev_contrib": 6.0, "vol_contrib": 30.0, "rule_contrib": 30.0},
+        }
+        res_740 = self.client.post("/decision/recommend", json={"incident": inc_740, "mode": "fallback_only"})
+        self.assertEqual(res_740.status_code, 200)
+        d_740 = res_740.json()
+        bundle_740 = d_740.get("evidence_bundle", {})
+        self.assertIn("PRED-1", bundle_740)
+        self.assertIn("PRED-2", bundle_740)
+        self.assertIn("PRED-MARGIN", bundle_740)
+        self.assertEqual(bundle_740["PRED-1"]["value"], "FTP-Patator")
+        self.assertEqual(bundle_740["PRED-2"]["value"], "BENIGN")
+        self.assertGreater(bundle_740["PRED-MARGIN"]["value"], 0.90)
+
+        # Rule-only incident 151 (RULE_ONLY:R104 candidate)
+        inc_151 = {
+            "incident_id": 151,
+            "source_ip": "192.168.10.50",
+            "destination_ip": "172.16.0.1",
+            "destination_port": 22,
+            "duration_s": 60.0,
+            "flow_count": 25,
+            "primary_threat": "RULE_ONLY:R104",
+            "severity_tier": "Zero",
+            "risk_score": 0.0,
+            "mean_ml_confidence": 1.0,
+            "has_rule_hit": True,
+            "sub_scores": {"c_ml_contrib": 0.0, "sev_contrib": 0.0, "vol_contrib": 0.0, "rule_contrib": 0.0},
+        }
+        res_151 = self.client.post("/decision/recommend", json={"incident": inc_151, "mode": "fallback_only"})
+        self.assertEqual(res_151.status_code, 200)
+        d_151 = res_151.json()
+        bundle_151 = d_151.get("evidence_bundle", {})
+        self.assertIn("PRED-1", bundle_151)
+        self.assertEqual(bundle_151["PRED-1"].get("ambiguity"), "unknown")
+        self.assertNotIn("PRED-2", bundle_151)
+        self.assertNotIn("PRED-MARGIN", bundle_151)
+
+
 if __name__ == "__main__":
     unittest.main()

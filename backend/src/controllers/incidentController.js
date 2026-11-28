@@ -10,6 +10,7 @@
 const Incident = require('../models/Incident');
 const AnalystFeedback = require('../models/AnalystFeedback');
 const mlServiceClient = require('../services/mlServiceClient');
+const { checkLlmAllowed, recordLlmCall } = require('../middleware/abuseControls');
 
 /**
  * GET /api/incidents
@@ -188,14 +189,40 @@ async function requestDecisionSupport(req, res) {
       return res.status(404).json({ success: false, error: `Incident #${incidentId} not found.` });
     }
 
+    let effectiveMode = mode;
+    let llmNotice = null;
+    if (effectiveMode === 'llm') {
+      const llmCheck = checkLlmAllowed();
+      if (!llmCheck.allowed) {
+        effectiveMode = 'fallback_only';
+        llmNotice = llmCheck.reason;
+        console.warn(`[decision] LLM blocked for incident #${incidentId}: ${llmNotice}`);
+      }
+    }
+
     // Call FastAPI ML service
-    const response = await mlServiceClient.recommendDecision(incident.toObject(), mode);
+    const response = await mlServiceClient.recommendDecision(incident.toObject(), effectiveMode);
 
     if (!response.success) {
       return res.status(502).json({
         success: false,
         error: `Decision service failed: ${response.error}`,
       });
+    }
+
+    if (effectiveMode === 'llm') {
+      recordLlmCall();
+    }
+
+    if (llmNotice && response.data) {
+      response.data.llm_notice = llmNotice;
+    }
+
+    if (response.data && response.data.evidence_bundle) {
+      const predItems = Object.fromEntries(
+        Object.entries(response.data.evidence_bundle).filter(([k]) => k.startsWith('PRED-'))
+      );
+      console.log(`[decision] Incident #${incidentId} PRED items:`, JSON.stringify(predItems));
     }
 
     await Incident.updateOne(

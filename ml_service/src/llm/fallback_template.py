@@ -217,4 +217,5 @@ def generate_fallback_decision(bundle: Dict[str, Any]) -> DecisionOutput:
         confidence_and_caveats=confidence_and_caveats,
         grounded_claims=claims,
         recommended_actions=actions,
+        evidence_bundle=bundle.get("items", {}),
     )

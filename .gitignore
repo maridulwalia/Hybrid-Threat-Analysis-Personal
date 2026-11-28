@@ -136,3 +136,5 @@ scratch/
 
 # === Jupyter Notebook Checkpoints ===
 .ipynb_checkpoints/
+
+docs/

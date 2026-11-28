@@ -20,8 +20,12 @@ const incidentRoutes = require('./routes/incidentRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 const assistantRoutes = require('./routes/assistantRoutes');
 const flowRoutes = require('./routes/flowRoutes');
+const { createRateLimiter } = require('./middleware/abuseControls');
 
 const app = express();
+
+// Enable trust proxy so X-Forwarded-For is respected behind proxies
+app.set('trust proxy', 1);
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(
@@ -30,6 +34,9 @@ app.use(
   })
 );
 app.use(express.json());
+
+// Per-client rate limiter (120 req/min for general API routes)
+app.use('/api/', createRateLimiter({ windowMs: 60 * 1000, max: 120 }));
 
 // ── Routers ───────────────────────────────────────────────────────────────────
 app.use('/api/incidents', incidentRoutes);

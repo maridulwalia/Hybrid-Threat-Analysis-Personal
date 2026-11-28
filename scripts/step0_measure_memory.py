@@ -93,12 +93,28 @@ def main() -> None:
         assert r.status_code == 200, r.text
         print(f"5. After 1st /decision/recommend: {get_server_rss(client):.2f} MB")
 
+        # First call to /assistant/describe (fallback mode)
+        r = client.post(
+            "/assistant/describe",
+            json={
+                "text": "Observed repeated unauthorized SSH login failures on port 22 from 172.16.0.1.",
+                "mode": "fallback_only",
+            },
+        )
+        assert r.status_code == 200, r.text
+        print(f"6. After 1st /assistant/describe (fallback): {get_server_rss(client):.2f} MB")
+
+        # First call to /explain/flow (SHAP top-5)
+        r = client.post("/explain/flow", json={"features": [0.0] * 76, "destination_port": 80})
+        assert r.status_code == 200, r.text
+        print(f"7. After 1st /explain/flow: {get_server_rss(client):.2f} MB")
+
         # 100 /decision/recommend calls
         for i in range(100):
             inc = incidents[i % len(incidents)]
             r = client.post("/decision/recommend", json={"incident": inc, "mode": "fallback_only"})
             assert r.status_code == 200, r.text
-        print(f"6. After 100 /decision/recommend calls: {get_server_rss(client):.2f} MB")
+        print(f"8. After 100 /decision/recommend calls: {get_server_rss(client):.2f} MB")
 
     finally:
         proc.terminate()

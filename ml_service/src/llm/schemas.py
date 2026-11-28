@@ -57,6 +57,10 @@ class DecisionOutput(BaseModel):
     confidence_and_caveats: ConfidenceAndCaveats = Field(description="Mandatory discussion of uncertainty and caveats")
     grounded_claims: List[GroundedClaim] = Field(description="Collection of individual supported claims")
     recommended_actions: List[RecommendedAction] = Field(description="Actionable guidance derived from retrieved knowledge")
+    evidence_bundle: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Structured telemetry and citation items from the verified evidence bundle (PRED-*, INC-*, RULE-*, RISK-*)",
+    )
 
 
 class GenerationMode(str, Enum):

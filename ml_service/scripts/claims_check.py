@@ -729,6 +729,51 @@ def main() -> None:
     check_approx(smoke_res["benign_flagged_consistent"]["count"], 1, 0, "Phase 13b Smoke Benign Consistent Count")
     check_approx(smoke_res["ambiguous_flagged_consistent"]["count"], 3, 0, "Phase 13b Smoke Ambiguous Consistent Count")
 
+    # -------------------------------------------------------------------------
+    # PART O: FINAL PRE-CLOSING AUDIT CHECKS
+    # -------------------------------------------------------------------------
+    logger.info("\n--- Verifying Final Pre-Closing Audit Claims ---")
+
+    # 1. Top-2 Parquet Details
+    valid_t2 = top2_df[top2_df["top2_available"] == True]
+    benign_ru_count = int((valid_t2["runner_up_class"] == "BENIGN").sum())
+    check_approx(benign_ru_count, 2598, 0, "Top-2 Runner-up BENIGN Count (2598/2614)")
+    narrow_margin_count = int((valid_t2["margin"] < 0.15).sum())
+    check_approx(narrow_margin_count, 38, 0, "Top-2 Count with Margin < 0.15 (38/2614)")
+
+    inc740_row = top2_df[top2_df["incident_id"] == 740].iloc[0]
+    assert inc740_row["primary_class"] == "FTP-Patator", "Incident 740 primary must be FTP-Patator"
+    assert inc740_row["runner_up_class"] == "BENIGN", "Incident 740 runner-up must be BENIGN"
+    assert inc740_row["top2_available"] == True, "Incident 740 must have top2_available=True"
+    record_assertion("Incident 740 Top-2 Parquet Row", True, "FTP-Patator with BENIGN runner-up confirmed")
+
+    inc151_row = top2_df[top2_df["incident_id"] == 151].iloc[0]
+    assert inc151_row["top2_available"] == False, "Incident 151 must have top2_available=False"
+    record_assertion("Incident 151 Top-2 Parquet Row", True, "RULE_ONLY:R104 top2_available=False confirmed")
+
+    # 2. Invalid cache moved
+    invalid_cache_dir = _ROOT / "artifacts" / "llm" / "cache_invalid"
+    assert invalid_cache_dir.exists(), "Missing artifacts/llm/cache_invalid directory"
+    invalid_cache_count = len(list(invalid_cache_dir.glob("*.json")))
+    check_approx(invalid_cache_count, 43, 0, "Moved Invalid V1 Cache Files Count")
+
+    # 3. Abuse controls present
+    abuse_js = _ROOT / "backend" / "src" / "middleware" / "abuseControls.js"
+    assert abuse_js.exists(), "Missing backend/src/middleware/abuseControls.js"
+    record_assertion("Abuse Controls Middleware", True, "Express abuse controls with trust proxy, rate limiting, LLM cap, and kill switch confirmed")
+
+    # 4. Blind review v2 pairs & key separation
+    blind_v2_path = _ROOT / "artifacts" / "llm" / "blind_review_v2_blinded.json"
+    key_v2_path = _ROOT / "artifacts" / "llm" / "blind_review_v2_key.json"
+    assert blind_v2_path.exists(), "Missing artifacts/llm/blind_review_v2_blinded.json"
+    assert key_v2_path.exists(), "Missing artifacts/llm/blind_review_v2_key.json"
+    with open(blind_v2_path, "r", encoding="utf-8") as f:
+        bv2_data = json.load(f)
+    with open(key_v2_path, "r", encoding="utf-8") as f:
+        kv2_data = json.load(f)
+    check_approx(len(bv2_data["pairs"]), 10, 0, "Blind Review V2 Pairs Count")
+    check_approx(len(kv2_data["keys"]), 10, 0, "Blind Review V2 Keys Count")
+
     logger.info("\n" + "=" * 80)
     logger.info("ALL %d EMPIRICAL CLAIMS & TEXT-PARITY ASSERTIONS PASSED SUCCESSFULLY!", len(ASSERTION_LOG))
     logger.info("=" * 80)

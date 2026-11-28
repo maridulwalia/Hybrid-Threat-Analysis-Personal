@@ -38,5 +38,7 @@ module.exports = {
   MONGO_URI: process.env.MONGO_URI,
   FASTAPI_URL: process.env.FASTAPI_URL || 'http://localhost:8000',
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  LLM_DAILY_CAP: parseInt(process.env.LLM_DAILY_CAP || '100', 10),
+  LLM_ENABLED: process.env.LLM_ENABLED !== 'false',
 };

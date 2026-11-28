@@ -98,7 +98,7 @@ export default function AnalystAssistantPage() {
         </p>
       </div>
 
-      {/* Privacy Notice */}
+      {/* Privacy Notice & Evaluation Honesty Disclosure */}
       <div
         style={{
           backgroundColor: 'rgba(59, 130, 246, 0.08)',
@@ -108,9 +108,15 @@ export default function AnalystAssistantPage() {
           marginBottom: '1.25rem',
           fontSize: '0.84rem',
           color: '#cbd5e1',
+          lineHeight: '1.45',
         }}
       >
-        <strong>Privacy Notice:</strong> Free-tier Gemini API prompts may be used by Google to improve its services; use a paid API key in production and do not enter confidential, personal, or sensitive operational data. Submitted text is not stored in MongoDB or logged.
+        <div style={{ marginBottom: '0.4rem' }}>
+          <strong>Privacy Notice:</strong> Free-tier Gemini API prompts may be used by Google to improve its services; use a paid API key in production and do not enter confidential, personal, or sensitive operational data. Submitted text is never stored in MongoDB or written to logs.
+        </div>
+        <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+          <strong>Evaluation Disclosure &amp; Scope:</strong> Preliminary smoke inputs (24 cases) and keyword dictionaries were authored by the same developer (non-independent evaluation). Random-top-3 baseline is 3/15 (20.00%). Pooled non-attack rejection rate was 4/16 (25.00%, 95% Wilson score CI: [10.18%, 49.50%]). The live LLM path was not systematically evaluated for this assistant, and no prompt-injection robustness claims are made for the LLM path.
+        </div>
       </div>
 
       {/* Example Paragraphs */}
