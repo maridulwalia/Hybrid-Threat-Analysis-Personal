@@ -133,3 +133,35 @@ export interface SystemHealthResponse {
   } | null;
 }
 
+export interface AssistantCandidate {
+  label: string;
+  rationale: string;
+  citations: string[];
+}
+
+export interface AssistantAction {
+  action_text: string;
+  phase: string;
+  knowledge_citations: string[];
+}
+
+export interface AssistantDescribeResponse {
+  verdict_category: 'consistent_with_known_pattern' | 'insufficient_detail' | 'no_known_pattern_matched';
+  candidates: AssistantCandidate[];
+  extracted_entities: Record<string, { field: string; value: string | number; treat_as?: string }>;
+  checks_to_run_next: string[];
+  recommended_actions: AssistantAction[];
+  knowledge_chunks: Record<string, {
+    chunk_id: string;
+    technique_id: string;
+    technique_name: string;
+    section_type: string;
+    source_url: string;
+    is_generic: boolean;
+    text: string;
+  }>;
+  fixed_caveat: string;
+  generation_mode: 'llm' | 'keyword_fallback' | 'template_fallback';
+  model_id: string;
+}
+

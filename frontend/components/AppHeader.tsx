@@ -82,6 +82,12 @@ export function AppHeader() {
           >
             Incident Queue
           </Link>
+          <Link
+            href="/assistant"
+            className={`nav-link ${pathname.startsWith('/assistant') ? 'active' : ''}`}
+          >
+            Analyst Assistant
+          </Link>
         </nav>
       </div>
 

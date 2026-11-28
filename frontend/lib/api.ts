@@ -12,6 +12,7 @@ import {
   SystemHealthResponse,
   TriageStatus,
   DecisionOutput,
+  AssistantDescribeResponse,
 } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
@@ -111,5 +112,15 @@ export async function requestDecisionSupport(id: number, mode: 'llm' | 'fallback
 
 export async function getStatsOverview(): Promise<StatsOverviewResponse> {
   return safeFetch<StatsOverviewResponse>('/api/stats/overview');
+}
+
+export async function describeActivity(
+  text: string,
+  mode: 'llm' | 'fallback_only' = 'llm'
+): Promise<AssistantDescribeResponse> {
+  return safeFetch<AssistantDescribeResponse>('/api/assistant/describe', {
+    method: 'POST',
+    body: JSON.stringify({ text, mode }),
+  });
 }
 
