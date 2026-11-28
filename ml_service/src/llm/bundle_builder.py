@@ -21,9 +21,11 @@ from config.paths import Paths
 
 logger = logging.getLogger("bundle_builder")
 
-# Global caches for static mappings and rules
+# Global caches for static mappings, rules, retriever, and incident top-2
 _TECH_MAP_CACHE: Optional[Dict[str, Any]] = None
 _RULES_CACHE: Optional[Dict[str, Any]] = None
+_RETRIEVER_CACHE: Optional[Any] = None
+_TOP2_CACHE: Optional[Dict[int, Dict[str, Any]]] = None
 
 
 def _load_mappings() -> Dict[str, Any]:
@@ -45,49 +47,59 @@ def _load_rules() -> Dict[str, Any]:
     return _RULES_CACHE
 
 
-def get_knowledge_items(primary_threat: str) -> Dict[str, Dict[str, Any]]:
-    """Retrieve knowledge items for a given primary threat label using label_technique_map_v2."""
-    mappings = _load_mappings()
+def _get_retriever() -> Any:
+    global _RETRIEVER_CACHE
+    if _RETRIEVER_CACHE is None:
+        from ml_service.src.rag.retriever import RAGRetriever
+        _RETRIEVER_CACHE = RAGRetriever(
+            chroma_path=str(Paths.ARTIFACTS_DIR / "rag" / "chroma_db"),
+            model_path=str(Paths.MODELS_DIR / "embeddings" / "all-MiniLM-L6-v2"),
+            map_path=str(Paths.ARTIFACTS_DIR / "rag" / "label_technique_map_v2.json"),
+            collection_name="rag_knowledge_c512_v2",
+        )
+    return _RETRIEVER_CACHE
 
-    entry = mappings.get(primary_threat)
-    is_generic = False
-    if entry is None:
-        entry = mappings.get("GENERIC_FALLBACK", {})
-        is_generic = True
-    elif primary_threat == "RULE_ONLY:R104":
-        is_generic = True
+
+def _load_incident_top2() -> Dict[int, Dict[str, Any]]:
+    global _TOP2_CACHE
+    if _TOP2_CACHE is None:
+        top2_path = Paths.ARTIFACTS_DIR / "correlation" / "incident_top2_v1.parquet"
+        _TOP2_CACHE = {}
+        if top2_path.exists():
+            import pandas as pd
+            df = pd.read_parquet(top2_path)
+            for row in df.to_dict(orient="records"):
+                _TOP2_CACHE[int(row["incident_id"])] = row
+    return _TOP2_CACHE
+
+
+def get_knowledge_items(primary_threat: str) -> Dict[str, Dict[str, Any]]:
+    """Retrieve verbatim knowledge items from ChromaDB via zero-embedding metadata lookup."""
+    retriever = _get_retriever()
+    res = retriever.retrieve_mapped_metadata(primary_threat=primary_threat, token_budget=1500)
+    chunks = res.get("chunks", [])
+    is_generic = bool(res.get("is_generic", False))
 
     items: Dict[str, Dict[str, Any]] = {}
-    tech_id = entry.get("primary_technique_id", "NIST-IR")
-    tech_name = entry.get("primary_technique_name", "Incident Response")
+    for idx, ch in enumerate(chunks[:2], start=1):
+        tech_id = ch.get("technique_id", "NIST-IR")
+        tech_name = ch.get("technique_name", "Incident Response")
+        if tech_id.startswith("T"):
+            src_url = f"https://attack.mitre.org/techniques/{tech_id.replace('.', '/')}/"
+        elif tech_id.startswith("CVE-"):
+            src_url = f"https://nvd.nist.gov/vuln/detail/{tech_id}"
+        else:
+            src_url = "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
 
-    # Add primary mitigation
-    mitigations = entry.get("primary_mitigations", [])
-    mit_text = " ".join(mitigations) if mitigations else "Isolate host and filter perimeter traffic."
-    items["KNOW-1"] = {
-        "chunk_id": f"chunk_{tech_id}_mitigation",
-        "technique_id": tech_id,
-        "technique_name": tech_name,
-        "section_type": "mitigation",
-        "source_url": f"https://attack.mitre.org/techniques/{tech_id.replace('.', '/')}/" if tech_id.startswith("T") else "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-        "is_generic": is_generic,
-        "text": mit_text,
-    }
-
-    # Add detection analytics or rationale
-    detect_text = entry.get("rationale", "")
-    if entry.get("detection_analytics"):
-        detect_text += " " + " ".join(entry.get("detection_analytics", []))
-
-    items["KNOW-2"] = {
-        "chunk_id": f"chunk_{tech_id}_detection",
-        "technique_id": tech_id,
-        "technique_name": tech_name,
-        "section_type": "containment" if is_generic else "investigation",
-        "source_url": f"https://attack.mitre.org/techniques/{tech_id.replace('.', '/')}/" if tech_id.startswith("T") else "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-        "is_generic": is_generic,
-        "text": detect_text.strip(),
-    }
+        items[f"KNOW-{idx}"] = {
+            "chunk_id": ch.get("chunk_id", f"chunk_{tech_id}_{idx}"),
+            "technique_id": tech_id,
+            "technique_name": tech_name,
+            "section_type": ch.get("section_type", "generic"),
+            "source_url": src_url,
+            "is_generic": bool(ch.get("is_generic", is_generic)),
+            "text": ch.get("text", ""),
+        }
 
     return items
 
@@ -191,19 +203,34 @@ def build_evidence_bundle(
         "RISK-RULE": {"field": "rule_contribution", "value": round(rule_contrib, 2)},
     }
 
-    # Top-2 ML Predictions
-    if top2_predictions:
+    # Top-2 ML Predictions (NEVER synthesize runner-up; omit PRED-2/PRED-MARGIN if unavailable)
+    p1_cls = primary_threat
+    p1_pr = float(incident.get("mean_ml_confidence", 0.0))
+    if top2_predictions is not None:
         p1_cls, p1_pr, p2_cls, p2_pr = top2_predictions
+        margin = round(float(p1_pr) - float(p2_pr), 4)
+        items["PRED-1"] = {"field": "primary_predicted_class", "value": p1_cls, "probability": round(float(p1_pr), 4)}
+        items["PRED-2"] = {"field": "runner_up_predicted_class", "value": p2_cls, "probability": round(float(p2_pr), 4)}
+        items["PRED-MARGIN"] = {"field": "top2_margin", "value": margin, "is_ambiguous": bool(margin < 0.15)}
     else:
-        p1_cls = primary_threat
-        p1_pr = float(incident.get("mean_ml_confidence", 0.99))
-        p2_cls = "BENIGN" if p1_cls != "BENIGN" else "PortScan"
-        p2_pr = round(max(0.0001, 1.0 - p1_pr), 4)
-
-    margin = round(p1_pr - p2_pr, 4)
-    items["PRED-1"] = {"field": "primary_predicted_class", "value": p1_cls, "probability": round(p1_pr, 4)}
-    items["PRED-2"] = {"field": "runner_up_predicted_class", "value": p2_cls, "probability": round(p2_pr, 4)}
-    items["PRED-MARGIN"] = {"field": "top2_margin", "value": margin, "is_ambiguous": bool(margin < 0.15)}
+        top2_map = _load_incident_top2()
+        row_t2 = top2_map.get(inc_id)
+        if row_t2 and bool(row_t2.get("top2_available", False)) and str(row_t2.get("primary_class")) == primary_threat:
+            p1_cls = str(row_t2["primary_class"])
+            p1_pr = float(row_t2["primary_prob"])
+            p2_cls = str(row_t2["runner_up_class"])
+            p2_pr = float(row_t2["runner_up_prob"])
+            margin = round(p1_pr - p2_pr, 4)
+            items["PRED-1"] = {"field": "primary_predicted_class", "value": p1_cls, "probability": round(p1_pr, 4)}
+            items["PRED-2"] = {"field": "runner_up_predicted_class", "value": p2_cls, "probability": round(p2_pr, 4)}
+            items["PRED-MARGIN"] = {"field": "top2_margin", "value": margin, "is_ambiguous": bool(margin < 0.15)}
+        else:
+            items["PRED-1"] = {
+                "field": "primary_predicted_class",
+                "value": p1_cls,
+                "probability": round(p1_pr, 4),
+                "ambiguity": "unknown",
+            }
 
     # Rule Hit Evaluation
     rules_dict = _load_rules()

@@ -28,7 +28,7 @@ _CHUNKS_CACHE: Optional[List[Dict[str, Any]]] = None
 def _get_all_chunks() -> List[Dict[str, Any]]:
     global _CHUNKS_CACHE
     if _CHUNKS_CACHE is None:
-        chunks_path = settings.ARTIFACTS_DIR / "rag" / "chunks_tok256_v1.json"
+        chunks_path = settings.ARTIFACTS_DIR / "rag" / "chunks_c512_v2.json"
         if not chunks_path.exists():
             raise FileNotFoundError(f"Chunks artifact missing at {chunks_path}")
         with open(chunks_path, "r", encoding="utf-8") as f:

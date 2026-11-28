@@ -48,13 +48,20 @@ def generate_fallback_decision(bundle: Dict[str, Any]) -> DecisionOutput:
     primary_class = str(pred1_item.get("value", "UNKNOWN"))
     confidence = float(pred1_item.get("probability", 0.0))
 
-    pred2_item = items.get("PRED-2", {})
-    runner_up_class = str(pred2_item.get("value", "UNKNOWN"))
-    runner_up_conf = float(pred2_item.get("probability", 0.0))
+    pred2_item = items.get("PRED-2")
+    margin_item = items.get("PRED-MARGIN")
+    margin_unknown = (pred1_item.get("ambiguity") == "unknown") or (margin_item is None)
 
-    margin_item = items.get("PRED-MARGIN", {})
-    margin_val = float(margin_item.get("value", 1.0))
-    margin_flag = bool(margin_item.get("is_ambiguous", False))
+    if pred2_item and margin_item:
+        runner_up_class = str(pred2_item.get("value", "UNKNOWN"))
+        runner_up_conf = float(pred2_item.get("probability", 0.0))
+        margin_val = float(margin_item.get("value", 1.0))
+        margin_flag = bool(margin_item.get("is_ambiguous", False))
+    else:
+        runner_up_class = "UNKNOWN"
+        runner_up_conf = 0.0
+        margin_val = 0.0
+        margin_flag = False
 
     risk_comp = float(items.get("RISK-COMPOSITE", {}).get("value", 0.0))
     sev_tier = str(items.get("RISK-TIER", {}).get("value", "Unknown Tier"))
@@ -94,7 +101,12 @@ def generate_fallback_decision(bundle: Dict[str, Any]) -> DecisionOutput:
     caveat_notes: List[str] = []
     caveat_citations: List[str] = []
 
-    if margin_flag:
+    if margin_unknown:
+        caveat_notes.append(
+            "Top-2 classification margin is unknown (runner-up probability unavailable for this incident)."
+        )
+        caveat_citations.append("PRED-1")
+    elif margin_flag:
         caveat_notes.append(
             f"Classification margin is narrow ({margin_val:.4f} margin between {primary_class} "
             f"and {runner_up_class} at {runner_up_conf:.4f})."

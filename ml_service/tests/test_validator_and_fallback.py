@@ -38,12 +38,24 @@ def test_fallback_template_and_validator():
         "has_rule_hit": False,
     }
 
-    # 1. Build bundle
+    # 1. Build bundle without top2_predictions (unknown incident_id -> omit PRED-2/PRED-MARGIN)
     bundle = build_evidence_bundle(sample_incident)
     assert "bundle_hash" in bundle
     assert "INC-01" in bundle["items"]
     assert "PRED-1" in bundle["items"]
+    assert bundle["items"]["PRED-1"].get("ambiguity") == "unknown"
+    assert "PRED-2" not in bundle["items"]
+    assert "PRED-MARGIN" not in bundle["items"]
     assert "KNOW-1" in bundle["items"]
+
+    # 1b. Build bundle with explicit top2_predictions -> PRED-2 and PRED-MARGIN present
+    bundle_t2 = build_evidence_bundle(
+        sample_incident,
+        top2_predictions=("DoS Hulk", 0.9982, "BENIGN", 0.0018),
+    )
+    assert "PRED-2" in bundle_t2["items"]
+    assert "PRED-MARGIN" in bundle_t2["items"]
+    assert bundle_t2["items"]["PRED-2"]["value"] == "BENIGN"
 
     # 2. Generate fallback decision
     decision = generate_fallback_decision(bundle)

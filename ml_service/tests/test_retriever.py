@@ -34,7 +34,7 @@ class TestRAGRetriever(unittest.TestCase):
         retriever = RAGRetriever(
             chroma_path="artifacts/rag/chroma_db",
             model_path="models/embeddings/all-MiniLM-L6-v2",
-            collection_name="rag_knowledge_c512"
+            collection_name="rag_knowledge_c512_v2"
         )
         self.assertTrue(retriever.is_ready)
         
@@ -68,7 +68,7 @@ class TestRAGRetriever(unittest.TestCase):
         retriever = RAGRetriever(
             chroma_path="artifacts/rag/chroma_db",
             model_path="models/embeddings/all-MiniLM-L6-v2",
-            collection_name="rag_knowledge_c512"
+            collection_name="rag_knowledge_c512_v2"
         )
         
         # RULE_ONLY:R104

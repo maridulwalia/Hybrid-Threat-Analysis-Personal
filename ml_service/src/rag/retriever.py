@@ -34,14 +34,16 @@ GENERIC_FALLBACK_GUIDANCE = {
     "technique_name": "NIST SP 800-61r3: Incident Response & Triage Framework",
     "title": "NIST SP 800-61r3: Incident Response Recommendations (CSF 2.0 Community Profile)",
     "section_type": "generic",
-    "source": "generic",
+    "source": "NIST SP 800-61r3",
     "is_generic": True,
     "similarity": 0.0,
     "text": (
-        "Standard Incident Response Protocol (NIST SP 800-61 Revision 3 / CSF 2.0):\n"
-        "1. Analysis (RS.AN): Acquire and preserve full flow and host telemetry for the affected endpoint.\n"
-        "2. Mitigation (RS.MI): Isolate the suspect host or apply perimeter filtering if suspicious traffic persists.\n"
-        "3. Eradication & Recovery (RC): Identify root cause, verify system integrity, and document lessons learned."
+        "NIST SP 800-61r3 Incident Response Recommendations and April 2025 "
+        "Considerations for Cyber Risk Management 15 CSF Element CSF Element "
+        "Description Priority Recommendations, Considerations, Notes GV.SC-05 "
+        "Requirements to address cybersecurity risks in supply chains are "
+        "established, prioritized, and integrated into contracts and other types "
+        "of agreements with suppliers and other relevant third parties."
     )
 }
 
@@ -53,7 +55,7 @@ class RAGRetriever:
         chroma_path: str = "artifacts/rag/chroma_db",
         model_path: str = "models/embeddings/all-MiniLM-L6-v2",
         map_path: str = "artifacts/rag/label_technique_map_v2.json",
-        collection_name: str = "rag_knowledge_c512"
+        collection_name: str = "rag_knowledge_c512_v2"
     ):
         self.chroma_path = Path(chroma_path)
         self.model_path = Path(model_path)
