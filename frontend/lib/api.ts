@@ -13,6 +13,8 @@ import {
   TriageStatus,
   DecisionOutput,
   AssistantDescribeResponse,
+  FlowPredictionResult,
+  FlowExplainResult,
 } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
@@ -121,6 +123,28 @@ export async function describeActivity(
   return safeFetch<AssistantDescribeResponse>('/api/assistant/describe', {
     method: 'POST',
     body: JSON.stringify({ text, mode }),
+  });
+}
+
+export async function predictFlowRow(
+  features: Record<string, number> | number[],
+  destination_port?: number,
+  row_id?: number
+): Promise<FlowPredictionResult> {
+  return safeFetch<FlowPredictionResult>('/api/flows/predict', {
+    method: 'POST',
+    body: JSON.stringify({ features, destination_port, row_id }),
+  });
+}
+
+export async function explainFlowRow(
+  features: Record<string, number> | number[],
+  destination_port?: number,
+  row_id?: number
+): Promise<FlowExplainResult> {
+  return safeFetch<FlowExplainResult>('/api/flows/explain', {
+    method: 'POST',
+    body: JSON.stringify({ features, destination_port, row_id }),
   });
 }
 

@@ -59,6 +59,22 @@ class MLServiceClient {
   }
 
   /**
+   * Real-time SHAP top-5 explanation for a single flow.
+   */
+  async explainFlow(flowPayload) {
+    try {
+      const response = await this.client.post('/explain/flow', flowPayload);
+      return { success: true, data: response.data };
+    } catch (err) {
+      console.warn(`[MLServiceClient] /explain/flow error: ${err.message}`);
+      return {
+        success: false,
+        error: err.response?.data?.detail || err.message,
+      };
+    }
+  }
+
+  /**
    * Calibrated incident risk scoring.
    */
   async computeRiskScore(riskPayload) {

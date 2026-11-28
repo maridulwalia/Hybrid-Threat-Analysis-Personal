@@ -19,6 +19,7 @@ const mlServiceClient = require('./services/mlServiceClient');
 const incidentRoutes = require('./routes/incidentRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 const assistantRoutes = require('./routes/assistantRoutes');
+const flowRoutes = require('./routes/flowRoutes');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use(express.json());
 app.use('/api/incidents', incidentRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/assistant', assistantRoutes);
+app.use('/api/flows', flowRoutes);
 
 // ── Health Probe ──────────────────────────────────────────────────────────────
 /**

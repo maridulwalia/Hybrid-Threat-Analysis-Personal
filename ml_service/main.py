@@ -31,7 +31,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from ml_service.src.api.assistant import router as assistant_router
 from ml_service.src.api.decision import router as decision_router
-from ml_service.src.api.inference import router as inference_router
+from ml_service.src.api.inference import explain_router, router as inference_router
 from ml_service.src.api.rag import router as rag_router
 from ml_service.src.api.risk import router as risk_router
 from ml_service.src.config import settings
@@ -59,6 +59,7 @@ app.add_middleware(
 
 # Register modular routers
 app.include_router(inference_router)
+app.include_router(explain_router)
 app.include_router(risk_router)
 app.include_router(rag_router)
 app.include_router(decision_router)

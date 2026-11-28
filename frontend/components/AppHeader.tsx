@@ -88,6 +88,12 @@ export function AppHeader() {
           >
             Analyst Assistant
           </Link>
+          <Link
+            href="/flows"
+            className={`nav-link ${pathname.startsWith('/flows') ? 'active' : ''}`}
+          >
+            Check Flow Rows
+          </Link>
         </nav>
       </div>
 

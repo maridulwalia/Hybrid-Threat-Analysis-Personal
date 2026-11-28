@@ -33,6 +33,7 @@ _MODEL_CACHE: Dict[str, Any] = {
     "label_encoder": None,
     "feature_names": None,
     "rule_engine": None,
+    "explainer": None,
 }
 
 
@@ -193,3 +194,57 @@ def predict_flow(request: FlowPredictionRequest) -> FlowPredictionResponse:
         is_flagged=is_flagged,
         class_probabilities=class_probs_dict,
     )
+
+
+explain_router = APIRouter(prefix="/explain", tags=["Explainability"])
+
+
+@explain_router.post("/flow")
+def explain_flow(request: FlowPredictionRequest) -> Dict[str, Any]:
+    """Computes SHAP top-5 contributions for a single network flow using get_top_k_contributions."""
+    import shap
+    from ml_service.src.shap_explain import get_top_k_contributions
+
+    try:
+        scaler, encoder, model, feature_names, _ = _get_inference_components()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Model loading error: {str(e)}")
+
+    if isinstance(request.features, dict):
+        raw_vals = []
+        for name in feature_names:
+            if name not in request.features:
+                raise HTTPException(status_code=400, detail=f"Missing feature: '{name}'")
+            raw_vals.append(float(request.features[name]))
+        raw_array = np.array([raw_vals], dtype=np.float32)
+    elif isinstance(request.features, list):
+        if len(request.features) != len(feature_names):
+            raise HTTPException(status_code=400, detail=f"Expected {len(feature_names)} features, got {len(request.features)}.")
+        raw_array = np.array([request.features], dtype=np.float32)
+    else:
+        raise HTTPException(status_code=400, detail="Invalid feature format.")
+
+    scaled_array = scaler.transform(raw_array)
+    probs = model.predict_proba(scaled_array)[0]
+    idx1 = int(np.argmax(probs))
+    pred_class = str(encoder.classes_[idx1])
+
+    if _MODEL_CACHE["explainer"] is None:
+        _MODEL_CACHE["explainer"] = shap.TreeExplainer(
+            model.get_booster(), feature_perturbation="tree_path_dependent"
+        )
+    explainer = _MODEL_CACHE["explainer"]
+    shap_vals = explainer.shap_values(scaled_array)
+    # shap_vals shape: (1, n_features, n_classes) or list of (1, n_features)
+    if isinstance(shap_vals, list):
+        row_shap = np.column_stack([sv[0] for sv in shap_vals])
+    else:
+        row_shap = shap_vals[0]
+
+    contrib = get_top_k_contributions(row_shap, feature_names, class_idx=idx1, k=5)
+    return {
+        "row_id": request.row_id,
+        "predicted_class": pred_class,
+        "confidence": float(probs[idx1]),
+        "shap_top_5": contrib,
+    }

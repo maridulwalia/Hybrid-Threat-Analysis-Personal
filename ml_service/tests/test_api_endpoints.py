@@ -134,6 +134,18 @@ class TestFastAPIEndpoints(unittest.TestCase):
         self.assertIn("p_attack", data)
         self.assertIn("r104_flag", data)
 
+    def test_explain_flow_endpoint(self):
+        """Verify /explain/flow returns SHAP top-5 contributions."""
+        features = [0.0] * 76
+        payload = {"features": features, "destination_port": 80}
+        response = self.client.post("/explain/flow", json=payload)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("predicted_class", data)
+        self.assertIn("shap_top_5", data)
+        self.assertIn("top_positive_contributions", data["shap_top_5"])
+        self.assertIn("top_negative_contributions", data["shap_top_5"])
+
 
 if __name__ == "__main__":
     unittest.main()

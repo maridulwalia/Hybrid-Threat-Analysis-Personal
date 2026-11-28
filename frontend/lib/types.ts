@@ -165,3 +165,26 @@ export interface AssistantDescribeResponse {
   model_id: string;
 }
 
+export interface FlowPredictionResult {
+  row_id?: number | null;
+  predicted_class: string;
+  confidence: number;
+  runner_up_class: string;
+  runner_up_confidence: number;
+  margin_caveat: boolean;
+  p_attack: number;
+  r104_flag: boolean;
+  is_flagged: boolean;
+}
+
+export interface FlowExplainResult {
+  row_id?: number | null;
+  predicted_class: string;
+  confidence: number;
+  shap_top_5: {
+    class_index: number;
+    top_positive_contributions: Array<{ feature: string; attribution: number; direction: string }>;
+    top_negative_contributions: Array<{ feature: string; attribution: number; direction: string }>;
+  };
+}
+
