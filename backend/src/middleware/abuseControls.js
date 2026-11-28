@@ -14,12 +14,21 @@ const config = require('../config');
 // In-memory rate limiting store: ip -> { count, resetTime }
 const rateLimitStores = new Map();
 
+/**
+ * Resolves the client IP address.
+ * When TRUST_PROXY_HOPS is 0 (default), X-Forwarded-For is strictly ignored to prevent spoofing.
+ * When TRUST_PROXY_HOPS > 0 (e.g. Render = 1), trusted proxy hops in X-Forwarded-For are parsed.
+ */
 function getClientIp(req) {
-  if (req.headers['x-forwarded-for']) {
-    const forwarded = String(req.headers['x-forwarded-for']).split(',')[0].trim();
-    if (forwarded) return forwarded;
+  const hops = config.TRUST_PROXY_HOPS || 0;
+  if (hops > 0 && req.headers['x-forwarded-for']) {
+    const raw = String(req.headers['x-forwarded-for']).split(',').map((s) => s.trim()).filter(Boolean);
+    if (raw.length > 0) {
+      const idx = Math.max(0, raw.length - hops);
+      return raw[idx] || raw[0];
+    }
   }
-  return req.ip || req.socket?.remoteAddress || '127.0.0.1';
+  return req.socket?.remoteAddress || req.ip || '127.0.0.1';
 }
 
 /**
@@ -56,6 +65,7 @@ function createRateLimiter({ windowMs = 60000, max = 60, message = 'Rate limit e
 }
 
 // Global daily LLM call tracking
+// Note: LLM_DAILY_CAP is stored in-memory and is per-instance (not distributed across multiple workers/replicas).
 let currentDay = new Date().toISOString().slice(0, 10);
 let dailyLlmCallCount = 0;
 

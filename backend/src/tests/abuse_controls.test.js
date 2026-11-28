@@ -21,24 +21,38 @@ const {
 } = require('../middleware/abuseControls');
 const config = require('../config');
 
-test('ABUSE CONTROL 1: getClientIp extracts trusted X-Forwarded-For client IP', () => {
-  const reqWithForwarded = {
-    headers: { 'x-forwarded-for': '198.51.100.22, 10.0.0.1' },
-    ip: '10.0.0.1',
-  };
-  assert.strictEqual(getClientIp(reqWithForwarded), '198.51.100.22');
+test('ABUSE CONTROL 1: getClientIp respects TRUST_PROXY_HOPS configuration', () => {
+  const origHops = config.TRUST_PROXY_HOPS;
 
-  const reqDirect = {
-    headers: {},
-    ip: '172.16.10.5',
-  };
-  assert.strictEqual(getClientIp(reqDirect), '172.16.10.5');
+  try {
+    // When hops = 0 (default): strictly ignores X-Forwarded-For to prevent spoofing
+    config.TRUST_PROXY_HOPS = 0;
+    const reqSpoofed = {
+      headers: { 'x-forwarded-for': '198.51.100.22, 10.0.0.1' },
+      ip: '10.0.0.1',
+      socket: { remoteAddress: '10.0.0.1' },
+    };
+    assert.strictEqual(getClientIp(reqSpoofed), '10.0.0.1');
+
+    // When hops = 1 (Render reverse proxy): parses trusted X-Forwarded-For
+    config.TRUST_PROXY_HOPS = 1;
+    assert.strictEqual(getClientIp(reqSpoofed), '10.0.0.1');
+
+    const reqRenderProxy = {
+      headers: { 'x-forwarded-for': '203.0.113.55' },
+      socket: { remoteAddress: '10.0.0.1' },
+    };
+    assert.strictEqual(getClientIp(reqRenderProxy), '203.0.113.55');
+  } finally {
+    config.TRUST_PROXY_HOPS = origHops;
+  }
 });
 
-test('ABUSE CONTROL 1b: Per-client rate limiter triggers HTTP 429 when max exceeded', async () => {
-  const testApp = express();
-  testApp.set('trust proxy', 1);
+test('ABUSE CONTROL 1b: Per-client rate limiter prevents bypass via spoofed X-Forwarded-For at hops=0', async () => {
+  const origHops = config.TRUST_PROXY_HOPS;
+  config.TRUST_PROXY_HOPS = 0; // Disable trust proxy
 
+  const testApp = express();
   const limiter = createRateLimiter({ windowMs: 5000, max: 2, message: 'Too many requests' });
   testApp.get('/test-limit', limiter, (req, res) => res.json({ ok: true }));
 
@@ -53,27 +67,23 @@ test('ABUSE CONTROL 1b: Per-client rate limiter triggers HTTP 429 when max excee
 
   try {
     const url = `http://localhost:${port}/test-limit`;
-    const headers = { 'x-forwarded-for': '203.0.113.88' };
 
-    // Request 1: allowed
-    const r1 = await fetch(url, { headers });
+    // Attacker sends request 1 with spoofed header A: allowed
+    const r1 = await fetch(url, { headers: { 'x-forwarded-for': '1.1.1.1' } });
     assert.strictEqual(r1.status, 200);
 
-    // Request 2: allowed
-    const r2 = await fetch(url, { headers });
+    // Attacker sends request 2 with spoofed header B: allowed
+    const r2 = await fetch(url, { headers: { 'x-forwarded-for': '2.2.2.2' } });
     assert.strictEqual(r2.status, 200);
 
-    // Request 3: blocked (HTTP 429)
-    const r3 = await fetch(url, { headers });
+    // Attacker sends request 3 with spoofed header C: blocked because hops=0 evaluates socket IP!
+    const r3 = await fetch(url, { headers: { 'x-forwarded-for': '3.3.3.3' } });
     assert.strictEqual(r3.status, 429);
     const j3 = await r3.json();
     assert.strictEqual(j3.success, false);
     assert.strictEqual(j3.error, 'Too many requests');
-
-    // Different IP is not blocked
-    const rOther = await fetch(url, { headers: { 'x-forwarded-for': '203.0.113.99' } });
-    assert.strictEqual(rOther.status, 200);
   } finally {
+    config.TRUST_PROXY_HOPS = origHops;
     await new Promise((resolve) => server.close(resolve));
   }
 });

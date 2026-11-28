@@ -138,35 +138,56 @@ class LLMClientAdapter:
         }
 
         t0 = time.time()
-        try:
-            with httpx.Client(timeout=self.timeout_seconds, verify=True) as client:
-                resp = client.post(endpoint, headers=headers, json=payload)
-                elapsed_ms = (time.time() - t0) * 1000.0
+        max_attempts = 4
+        backoff = 2.0
+        pacing_interval = float(os.getenv("GEMINI_PACING_INTERVAL_S", "10.0"))
 
-                if resp.status_code in (404, 503) and self.model_id != "gemini-3.5-flash-lite":
-                    logger.warning(
-                        f"Model {self.model_id} returned HTTP {resp.status_code}. Automatically falling back to gemini-3.5-flash-lite."
-                    )
-                    endpoint_fallback = f"{self.BASE_URL}/gemini-3.5-flash-lite:generateContent"
-                    resp = client.post(endpoint_fallback, headers=headers, json=payload)
-                    if resp.status_code == 200:
-                        self.model_id = "gemini-3.5-flash-lite"
+        for attempt in range(max_attempts):
+            try:
+                with httpx.Client(timeout=self.timeout_seconds, verify=True) as client:
+                    resp = client.post(endpoint, headers=headers, json=payload)
+                    elapsed_ms = (time.time() - t0) * 1000.0
 
-                if resp.status_code == 429:
-                    raise GeminiTransportError("Gemini API rate limit exceeded (HTTP 429).", status_code=429)
-                if resp.status_code != 200:
-                    raise GeminiTransportError(
-                        f"Gemini API returned HTTP {resp.status_code}: {resp.text[:200]}",
-                        status_code=resp.status_code,
-                    )
+                    if resp.status_code in (404, 503) and self.model_id != "gemini-3.5-flash-lite":
+                        logger.warning(
+                            f"Model {self.model_id} returned HTTP {resp.status_code}. Automatically falling back to gemini-3.5-flash-lite."
+                        )
+                        endpoint_fallback = f"{self.BASE_URL}/gemini-3.5-flash-lite:generateContent"
+                        resp = client.post(endpoint_fallback, headers=headers, json=payload)
+                        if resp.status_code == 200:
+                            self.model_id = "gemini-3.5-flash-lite"
 
-                data = resp.json()
-                text_output = data["candidates"][0]["content"]["parts"][0]["text"]
-                return text_output, elapsed_ms
+                    if resp.status_code == 429:
+                        retry_after_hdr = resp.headers.get("retry-after")
+                        sleep_s = float(retry_after_hdr) if retry_after_hdr and retry_after_hdr.isdigit() else backoff
+                        sleep_s = max(sleep_s, pacing_interval)
+                        logger.warning(
+                            f"Gemini API rate limit 429 hit (attempt {attempt+1}/{max_attempts}). Backing off for {sleep_s:.1f}s..."
+                        )
+                        time.sleep(sleep_s)
+                        backoff *= 2.0
+                        continue
 
-        except httpx.RequestError as exc:
-            elapsed_ms = (time.time() - t0) * 1000.0
-            raise GeminiTransportError(f"Network transport error: {type(exc).__name__}") from None
+                    if resp.status_code != 200:
+                        raise GeminiTransportError(
+                            f"Gemini API returned HTTP {resp.status_code}: {resp.text[:200]}",
+                            status_code=resp.status_code,
+                        )
+
+                    data = resp.json()
+                    text_output = data["candidates"][0]["content"]["parts"][0]["text"]
+                    # Apply pacing after successful call
+                    time.sleep(pacing_interval)
+                    return text_output, elapsed_ms
+
+            except httpx.RequestError as exc:
+                if attempt == max_attempts - 1:
+                    elapsed_ms = (time.time() - t0) * 1000.0
+                    raise GeminiTransportError(f"Network transport error: {type(exc).__name__}") from None
+                time.sleep(backoff)
+                backoff *= 2.0
+
+        raise GeminiTransportError("Gemini API rate limit exceeded after maximum retries (HTTP 429).", status_code=429)
 
     def generate_decision(
         self,

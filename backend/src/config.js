@@ -41,4 +41,5 @@ module.exports = {
   GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   LLM_DAILY_CAP: parseInt(process.env.LLM_DAILY_CAP || '100', 10),
   LLM_ENABLED: process.env.LLM_ENABLED !== 'false',
+  TRUST_PROXY_HOPS: parseInt(process.env.TRUST_PROXY_HOPS || '0', 10),
 };

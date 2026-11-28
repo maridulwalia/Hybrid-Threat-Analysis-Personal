@@ -81,12 +81,20 @@ def generate_fallback_decision(bundle: Dict[str, Any]) -> DecisionOutput:
                 generic_knowledge_flag = True
 
     # 1. Assessment Summary
-    summary_text = (
-        f"Automated baseline assessment: Incident #{incident_id} involving communication between {src_ip} "
-        f"and {dst_ip}:{dst_port} ({flow_count} flows across {duration_s:.1f}s). "
-        f"Primary classification is {primary_class} with confidence {confidence:.4f} "
-        f"and composite risk score {risk_comp:.2f}."
-    )
+    if primary_class == "none (rule match only)":
+        summary_text = (
+            f"Automated baseline assessment: Incident #{incident_id} involving communication between {src_ip} "
+            f"and {dst_ip}:{dst_port} ({flow_count} flows across {duration_s:.1f}s). "
+            f"Flagged exclusively via heuristic security rule with no ML threat detection "
+            f"(ML P(attack): {confidence:.4f}, below flag threshold) and composite risk score {risk_comp:.2f}."
+        )
+    else:
+        summary_text = (
+            f"Automated baseline assessment: Incident #{incident_id} involving communication between {src_ip} "
+            f"and {dst_ip}:{dst_port} ({flow_count} flows across {duration_s:.1f}s). "
+            f"Primary classification is {primary_class} with confidence {confidence:.4f} "
+            f"and composite risk score {risk_comp:.2f}."
+        )
     summary_citations = ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "PRED-1", "RISK-COMPOSITE"]
 
     # 2. Primary Hypothesis

@@ -24,8 +24,12 @@ const { createRateLimiter } = require('./middleware/abuseControls');
 
 const app = express();
 
-// Enable trust proxy so X-Forwarded-For is respected behind proxies
-app.set('trust proxy', 1);
+// Configure trust proxy based on TRUST_PROXY_HOPS (default 0; Render 1)
+if (config.TRUST_PROXY_HOPS > 0) {
+  app.set('trust proxy', config.TRUST_PROXY_HOPS);
+} else {
+  app.set('trust proxy', false);
+}
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(

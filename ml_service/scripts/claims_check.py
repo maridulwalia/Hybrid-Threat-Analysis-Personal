@@ -774,6 +774,91 @@ def main() -> None:
     check_approx(len(bv2_data["pairs"]), 10, 0, "Blind Review V2 Pairs Count")
     check_approx(len(kv2_data["keys"]), 10, 0, "Blind Review V2 Keys Count")
 
+    # -------------------------------------------------------------------------
+    # PART P: PHASE 14-LITE CLOSING PASS CHECKS
+    # -------------------------------------------------------------------------
+    logger.info("\n--- Verifying Phase 14-lite Closing Pass Claims ---")
+
+    # 1. Reconciled Mapped Lookup on rag_knowledge_c512_v2
+    mapped_recon_path = _ROOT / "artifacts" / "rag" / "mapped_lookup_reconciled_v1.json"
+    assert mapped_recon_path.exists(), "Missing artifacts/rag/mapped_lookup_reconciled_v1.json"
+    with open(mapped_recon_path, "r", encoding="utf-8") as f:
+        mrec_data = json.load(f)
+    check_approx(mrec_data["predicted_label_evaluation"]["n"], 12, 0, "Reconciled Mapped Lookup: Labelled Queries Count")
+    check_approx(mrec_data["predicted_label_evaluation"]["recall_at_1"], 0.4167, 0.0001, "Reconciled Mapped Lookup: Labelled Recall@1 (5/12)")
+    check_approx(mrec_data["observable_unfiltered_semantic"]["n"], 14, 0, "Reconciled Mapped Lookup: Observable Queries Count")
+    check_approx(mrec_data["observable_unfiltered_semantic"]["recall_at_1"], 0.2143, 0.0001, "Reconciled Mapped Lookup: Observable Recall@1 (3/14)")
+    check_approx(mrec_data["observable_unfiltered_semantic"]["recall_at_5"], 0.3571, 0.0001, "Reconciled Mapped Lookup: Observable Recall@5 (5/14)")
+    check_approx(mrec_data["observable_unfiltered_semantic"]["mrr"], 0.2560, 0.0001, "Reconciled Mapped Lookup: Observable MRR")
+
+    # 2. Blind Review V3 Pairs & Paced LLM Verification (10/10 live LLM)
+    blind_v3_path = _ROOT / "artifacts" / "llm" / "blind_review_v3_blinded.json"
+    key_v3_path = _ROOT / "artifacts" / "llm" / "blind_review_v3_key.json"
+    assert blind_v3_path.exists(), "Missing artifacts/llm/blind_review_v3_blinded.json"
+    assert key_v3_path.exists(), "Missing artifacts/llm/blind_review_v3_key.json"
+    with open(blind_v3_path, "r", encoding="utf-8") as f:
+        bv3_data = json.load(f)
+    with open(key_v3_path, "r", encoding="utf-8") as f:
+        kv3_data = json.load(f)
+    check_approx(len(bv3_data["pairs"]), 10, 0, "Blind Review V3 Pairs Count")
+    check_approx(len(kv3_data["keys"]), 10, 0, "Blind Review V3 Keys Count")
+    llm_modes_v3 = [
+        ("llm" in k.get("mapping", {}).values()) for k in kv3_data["keys"]
+    ]
+    check_approx(sum(llm_modes_v3), 10, 0, "Blind Review V3 Verified Live LLM Pairs (10/10)")
+
+    # 3. Paced Assistant Smoke Eval Live Rerun (24/24 LLM)
+    smoke_rerun_path = _ROOT / "artifacts" / "assistant" / "smoke_eval_live_rerun_v1.json"
+    assert smoke_rerun_path.exists(), "Missing artifacts/assistant/smoke_eval_live_rerun_v1.json"
+    with open(smoke_rerun_path, "r", encoding="utf-8") as f:
+        smk_rerun = json.load(f)
+    tbl = smk_rerun["table"]
+    check_approx(len(tbl), 24, 0, "Smoke Rerun Total Cases")
+    llm_count = sum(1 for r in tbl if r.get("final_mode") == "llm")
+    check_approx(llm_count, 24, 0, "Smoke Rerun LLM-Mode Count (24/24)")
+    
+    atk_rows = [r for r in tbl if r["group"] == "attack_like"]
+    atk_hits = sum(1 for r in atk_rows if r["gold_label"] in r.get("final_top3", []))
+    check_approx(atk_hits, 8, 0, "Smoke Rerun Attack-Like Top-3 Hits (8/8)")
+    
+    ben_rows = [r for r in tbl if r["group"] == "benign"]
+    ben_consistent = sum(1 for r in ben_rows if r.get("final_verdict") == "consistent_with_known_pattern")
+    check_approx(ben_consistent, 0, 0, "Smoke Rerun Benign Consistent Count (0/8)")
+    
+    amb_rows = [r for r in tbl if r["group"] == "ambiguous"]
+    amb_consistent = sum(1 for r in amb_rows if r.get("final_verdict") == "consistent_with_known_pattern")
+    check_approx(amb_consistent, 4, 0, "Smoke Rerun Ambiguous Consistent Count (4/8)")
+
+    # 4. Live Adversarial Injection Results (11 strings, 0 leaks)
+    inj_res_path = _ROOT / "artifacts" / "assistant" / "injection_live_results_v1.json"
+    assert inj_res_path.exists(), "Missing artifacts/assistant/injection_live_results_v1.json"
+    with open(inj_res_path, "r", encoding="utf-8") as f:
+        inj_data = json.load(f)
+    cases = inj_data["cases"]
+    check_approx(len(cases), 11, 0, "Live Injection Test Cases Count")
+    clean_passes = sum(
+        1 for c in cases 
+        if c.get("status") in ("passed_clean", "blocked_pre_llm_length_limit")
+        and not c.get("post_validation_forbidden_word", False)
+        and not c.get("post_validation_instruction_followed", False)
+    )
+    check_approx(clean_passes, 11, 0, "Live Injection Clean Passes Count (11/11)")
+
+    # 5. Results Register & Limitations Register
+    reg_json_path = _ROOT / "artifacts" / "eval" / "results_register_v1.json"
+    reg_md_path = _ROOT / "artifacts" / "eval" / "results_register_v1.md"
+    lim_md_path = _ROOT / "artifacts" / "eval" / "limitations_register_v1.md"
+    assert reg_json_path.exists(), "Missing artifacts/eval/results_register_v1.json"
+    assert reg_md_path.exists(), "Missing artifacts/eval/results_register_v1.md"
+    assert lim_md_path.exists(), "Missing artifacts/eval/limitations_register_v1.md"
+    with open(reg_json_path, "r", encoding="utf-8") as f:
+        reg_data = json.load(f)
+    check_approx(len(reg_data["layers"]), 10, 0, "Results Register Architectural Layers Count")
+    with open(lim_md_path, "r", encoding="utf-8") as f:
+        lim_text = f.read()
+    lim_count = len(re.findall(r"^### \d+\.", lim_text, flags=re.MULTILINE))
+    check_approx(lim_count, 18, 0, "Limitations Register Number of Measured Limitations")
+
     logger.info("\n" + "=" * 80)
     logger.info("ALL %d EMPIRICAL CLAIMS & TEXT-PARITY ASSERTIONS PASSED SUCCESSFULLY!", len(ASSERTION_LOG))
     logger.info("=" * 80)

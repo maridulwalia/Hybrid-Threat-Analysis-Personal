@@ -257,42 +257,64 @@ def describe_activity(raw_text: str, mode: str = "llm") -> AssistantDescribeResp
         "generationConfig": gen_cfg,
     }
 
+    import os
+    import time
     import httpx
     url = f"{adapter.BASE_URL}/{adapter.model_id}:generateContent"
     headers = {"x-goog-api-key": adapter.api_key or "", "Content-Type": "application/json"}
+    pacing_interval = float(os.getenv("GEMINI_PACING_INTERVAL_S", "10.0"))
 
     last_errs: List[str] = []
     for attempt in range(2):
-        try:
-            with httpx.Client(timeout=10.0) as client:
-                r = client.post(url, headers=headers, json=payload)
-                if r.status_code != 200:
-                    raise RuntimeError(f"Gemini HTTP {r.status_code}")
-                data = r.json()
-                txt = data["candidates"][0]["content"]["parts"][0]["text"]
-            ok, errs, parsed = validator.validate_assistant(txt)
-            if ok and parsed is not None:
-                # Re-fetch knowledge chunks for top LLM candidate if non-NONE
-                top_lbl = parsed.candidates[0].label if parsed.candidates else "NONE"
-                final_know = get_knowledge_items(top_lbl if top_lbl != "NONE" else "GENERIC_FALLBACK")
-                return AssistantDescribeResponse(
-                    verdict_category=parsed.verdict_category,
-                    candidates=parsed.candidates,
-                    extracted_entities=user_items,
-                    checks_to_run_next=parsed.checks_to_run_next,
-                    recommended_actions=parsed.recommended_actions,
-                    knowledge_chunks=final_know,
-                    fixed_caveat=FIXED_CAVEAT_TEXT,
-                    generation_mode=AssistantGenerationMode.LLM,
-                    model_id=adapter.model_id,
-                )
-            last_errs = errs
-            payload["contents"][0]["parts"][0]["text"] = (
-                f"{user_prompt}\n\nPREVIOUS OUTPUT REJECTED: {'; '.join(errs)}. Fix all errors."
-            )
-        except Exception as e:
-            logger.warning(f"Assistant LLM attempt {attempt+1} failed: {e}")
+        backoff = 2.0
+        txt = None
+        for retry in range(4):
+            try:
+                with httpx.Client(timeout=15.0) as client:
+                    r = client.post(url, headers=headers, json=payload)
+                    if r.status_code == 429:
+                        retry_after_hdr = r.headers.get("retry-after")
+                        sleep_s = float(retry_after_hdr) if retry_after_hdr and retry_after_hdr.isdigit() else backoff
+                        sleep_s = max(sleep_s, pacing_interval)
+                        logger.warning(f"Assistant LLM 429 rate limit hit. Backing off for {sleep_s:.1f}s...")
+                        time.sleep(sleep_s)
+                        backoff *= 2.0
+                        continue
+                    if r.status_code != 200:
+                        raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:200]}")
+                    data = r.json()
+                    txt = data["candidates"][0]["content"]["parts"][0]["text"]
+                    time.sleep(pacing_interval)
+                    break
+            except Exception as e:
+                if retry == 3:
+                    logger.warning(f"Assistant LLM attempt {attempt+1} transport failed: {e}")
+                time.sleep(backoff)
+                backoff *= 2.0
+
+        if not txt:
             break
+
+        ok, errs, parsed = validator.validate_assistant(txt)
+        if ok and parsed is not None:
+            # Re-fetch knowledge chunks for top LLM candidate if non-NONE
+            top_lbl = parsed.candidates[0].label if parsed.candidates else "NONE"
+            final_know = get_knowledge_items(top_lbl if top_lbl != "NONE" else "GENERIC_FALLBACK")
+            return AssistantDescribeResponse(
+                verdict_category=parsed.verdict_category,
+                candidates=parsed.candidates,
+                extracted_entities=user_items,
+                checks_to_run_next=parsed.checks_to_run_next,
+                recommended_actions=parsed.recommended_actions,
+                knowledge_chunks=final_know,
+                fixed_caveat=FIXED_CAVEAT_TEXT,
+                generation_mode=AssistantGenerationMode.LLM,
+                model_id=adapter.model_id,
+            )
+        last_errs = errs
+        payload["contents"][0]["parts"][0]["text"] = (
+            f"{user_prompt}\n\nPREVIOUS OUTPUT REJECTED: {'; '.join(errs)}. Fix all errors."
+        )
 
     logger.warning(f"Assistant LLM failed ({last_errs}); falling back to keyword_fallback.")
     return kw_prelim

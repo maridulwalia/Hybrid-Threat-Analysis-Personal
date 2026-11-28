@@ -215,6 +215,11 @@ def build_evidence_bundle(
     else:
         top2_map = _load_incident_top2()
         row_t2 = top2_map.get(inc_id)
+        is_rule_only = (
+            primary_threat.startswith("RULE_ONLY")
+            or primary_threat == "BENIGN"
+            or (row_t2 is not None and not bool(row_t2.get("top2_available", False)))
+        )
         if row_t2 and bool(row_t2.get("top2_available", False)) and str(row_t2.get("primary_class")) == primary_threat:
             p1_cls = str(row_t2["primary_class"])
             p1_pr = float(row_t2["primary_prob"])
@@ -224,6 +229,15 @@ def build_evidence_bundle(
             items["PRED-1"] = {"field": "primary_predicted_class", "value": p1_cls, "probability": round(p1_pr, 4)}
             items["PRED-2"] = {"field": "runner_up_predicted_class", "value": p2_cls, "probability": round(p2_pr, 4)}
             items["PRED-MARGIN"] = {"field": "top2_margin", "value": margin, "is_ambiguous": bool(margin < 0.15)}
+        elif is_rule_only:
+            mean_p_atk = float(incident.get("mean_p_attack", 0.0))
+            items["PRED-1"] = {
+                "field": "primary_predicted_class",
+                "value": "none (rule match only)",
+                "label": "ML P(attack) (below flag threshold)",
+                "probability": round(mean_p_atk, 4),
+                "ambiguity": "unknown",
+            }
         else:
             items["PRED-1"] = {
                 "field": "primary_predicted_class",

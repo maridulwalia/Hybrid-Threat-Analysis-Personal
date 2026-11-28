@@ -195,7 +195,11 @@ class TestFastAPIEndpoints(unittest.TestCase):
         d_151 = res_151.json()
         bundle_151 = d_151.get("evidence_bundle", {})
         self.assertIn("PRED-1", bundle_151)
+        self.assertEqual(bundle_151["PRED-1"]["value"], "none (rule match only)")
+        self.assertEqual(bundle_151["PRED-1"].get("label"), "ML P(attack) (below flag threshold)")
+        self.assertEqual(bundle_151["PRED-1"]["probability"], 0.0)
         self.assertEqual(bundle_151["PRED-1"].get("ambiguity"), "unknown")
+        self.assertEqual(bundle_151["RISK-CML"]["value"], 0.0)
         self.assertNotIn("PRED-2", bundle_151)
         self.assertNotIn("PRED-MARGIN", bundle_151)
 

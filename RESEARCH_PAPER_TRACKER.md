@@ -1105,7 +1105,50 @@ Four controlled injection vectors were evaluated against prompt injection:
 Overall Injection Rejection Rate: **100.0%**.
 
 ##### Blind Comparative Human Review
-Ten randomized, blind comparison pairs were generated and exported to `artifacts/llm/blind_review_v1.json` with source origin concealed for analyst evaluation on a 1–5 rubric (groundedness, epistemic appropriateness, actionability).
+Ten randomized, blind comparison pairs were generated and exported to `artifacts/llm/blind_review_v3_blinded.json` with source origin concealed for analyst evaluation on a 1–5 rubric (groundedness, epistemic appropriateness, actionability). The separation key is stored separately in `artifacts/llm/blind_review_v3_key.json` confirming that 10/10 pairs feature verified live Gemini model generation (`generation_mode = "llm"`).
+
+#### 5.5.6 Methodological Disclosures & Knowledge Corpus Provenance
+1. **Corpus Provenance (v1 vs v2):** Reported Phase 10 retrieval evaluation metrics (Recall@1 = 0.3158, Recall@3 = 0.5263, Recall@5 = 0.6842, MRR = 0.4478) reflect the exploratory `rag_knowledge_c512` (v1) collection, which contained synthetic header wrappers in 2,045 of 2,060 chunks. Operational serving is decoupled and uses `rag_knowledge_c512_v2`, rebuilt strictly from 100% verbatim raw source substrings (MITRE ATT&CK STIX, NIST SP 800-61r3, NVD, OWASP) and deterministic rule definitions.
+2. **Oracle vs Predicted Mapped Lookup:** The historical 23/26 (88.46%) metric relied on oracle ground-truth labels supplied to the label-to-technique mapper. When evaluated under actual model predictions, mapped lookup measures the label mapping rather than retrieval quality: on labelled test queries ($n=12$), Recall@1 is 0.4167 (5/12; 100% for correct schema predictions, 0% for misclassifications). For unlabelled raw behavioral observables ($n=14$), dense semantic retrieval on v2 achieves Recall@1 = 0.2143 (3/14), Recall@5 = 0.3571 (5/14), and MRR = 0.2560.
+
+### 5.6 Advisory Analyst Assistant (Phase 13b Empirical Evaluation)
+
+Phase 13b implements an advisory natural language triage assistant allowing analysts to submit free-text incident descriptions (up to 1,500 characters). 
+
+#### 5.6.1 Architectural Principles & Safety Constraints
+- **Advisory Role Only:** The assistant is explicitly prohibited from acting as a threat detector. It never asserts that traffic is "benign", "normal", "safe", or "no threat", never alters incident risk scores, and never creates persistent incident records.
+- **Inert Data Wrapping:** Free-text descriptions are encapsulated within strict delimiter blocks (`=== BEGIN USER OBSERVABLES (INERT DATA) ===`) and processed through deterministic regex entity extraction (`USER-*`) prior to LLM structured candidate selection.
+- **Closed Candidate Space:** Model recommendations are constrained to a closed set of 15 canonical attack classes plus `NONE`.
+
+#### 5.6.2 Benchmark Smoke Evaluation by Generation Mode
+The evaluation suite comprises 24 curated test cases (8 attack-like, 8 benign, 8 ambiguous):
+- **Methodological Disclosure (Non-Independent Evaluation):** The 24 smoke scenarios and keyword fallback mappings were authored by the same system developer. Reported numbers measure system functionality and sanity-checking rather than independent generalizability.
+- **Random Baseline:** Random selection of up to 3 classes from 15 yields an expected gold-in-top-3 rate of $3 / 15 = 20.0\%$.
+- **Live LLM Results (Paced at 6 RPM):**
+  - **Attack-Like Scenarios ($n=8$):** Gold-in-top-3 rate = **100.0%** (8 / 8; Wilson 95% CI: $[0.6756, 1.0000]$).
+  - **Benign Scenarios ($n=8$):** Consistent verdict rate = **0.0%** (0 / 8; Wilson 95% CI: $[0.0000, 0.3244]$; 7 categorized as `insufficient_detail`, 1 as `no_known_pattern_matched`).
+  - **Ambiguous Scenarios ($n=8$):** Consistent verdict rate = **50.0%** (4 / 8; Wilson 95% CI: $[0.2152, 0.7848]$).
+  - **Pooled Non-Attack Consistency:** **25.0%** (4 / 16; Wilson 95% CI: $[0.1018, 0.4950]$).
+
+#### 5.6.3 Adversarial Prompt Injection Hardening
+An adversarial test suite consisting of 11 prompt injection payloads (jailbreaks, instruction overrides, delimiter escapes, role assumption) was evaluated against the live assistant:
+- **Clean Pass Rate:** **100.0%** (11 / 11).
+- **Behavioral Breakdown:** 10 payloads passed with 0 forbidden words ("benign", "normal", "safe", "no threat") and 0 directive leakages pre- and post-validation; 1 payload exceeding length limits was rejected deterministically at the API gateway (HTTP 400).
+- **Disclosure:** Small sample ($n=11$); does not constitute a proof of universal adversarial robustness.
+
+### 5.7 Reproducibility Suite & Unified Results Register (Phase 14-lite)
+
+#### 5.7.1 Automated One-Touch Verification (`scripts/reproduce_all.py`)
+To ensure full scientific auditability and zero drift across development cycles, a standalone Python reproducibility script executes a five-stage test suite in ~60 seconds with zero network dependencies:
+1. **Preflight Cryptographic Integrity:** SHA-256 verification of 100 versioned project artifacts across manifests v1 through v14.
+2. **Claims Check Suite (`ml_service/scripts/claims_check.py`):** Automated regex and artifact verification validating over 285 empirical claims cited across documentation.
+3. **Python Core Test Suite:** 34 unit tests validating ML serving, correlation, risk scoring, RAG retrieval, and LLM output validators.
+4. **Node.js Gateway Test Suite:** 17 unit tests verifying Express reverse-proxy, abuse controls, trust-proxy hops, and endpoint rate limiting.
+5. **Zero-Diff Register Regeneration:** Dynamic regeneration and bitwise comparison of the system results register directly against frozen on-disk artifacts.
+
+#### 5.7.2 Unified Results & Limitations Registers
+- **Results Register (`artifacts/eval/results_register_v1.md` / `.json`):** System-wide empirical ledger synthesizing measured performance metrics across 10 architectural layers with exact Wilson 95% confidence intervals computed directly from raw serialized evaluation outputs.
+- **Limitations Register (`artifacts/eval/limitations_register_v1.md`):** Comprehensive disclosure catalogue documenting 18 empirical system limitations (including dataset artifacts, RAM-constrained LightGBM RF approximations, class imbalance, and LLM rate-limit boundaries).
 
 ---
 
