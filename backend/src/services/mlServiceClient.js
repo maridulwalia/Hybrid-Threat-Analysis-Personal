@@ -108,6 +108,27 @@ class MLServiceClient {
       };
     }
   }
+  /**
+   * Phase 13b: Advisory free-text description analysis (never creates incidents).
+   */
+  async describeAssistant(text, mode = 'llm') {
+    try {
+      const response = await this.client.post('/assistant/describe', {
+        text,
+        mode,
+      });
+      return { success: true, status: 200, data: response.data };
+    } catch (err) {
+      const status = err.response?.status || 503;
+      const detail = err.response?.data?.detail || err.message;
+      console.warn(`[MLServiceClient] /assistant/describe error (${status}): ${detail}`);
+      return {
+        success: false,
+        status,
+        error: detail,
+      };
+    }
+  }
 }
 
 module.exports = new MLServiceClient();

@@ -79,7 +79,7 @@ class DecisionValidator:
             # Specific known numeric fields
             if isinstance(val, (int, float)):
                 numbers.append(float(val))
-                if field_name == "destination_port":
+                if field_name in ("destination_port", "port"):
                     ports.add(int(val))
             if isinstance(prob, (int, float)):
                 numbers.append(float(prob))

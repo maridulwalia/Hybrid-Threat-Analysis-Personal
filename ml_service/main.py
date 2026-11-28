@@ -29,6 +29,7 @@ import psutil
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
+from ml_service.src.api.assistant import router as assistant_router
 from ml_service.src.api.decision import router as decision_router
 from ml_service.src.api.inference import router as inference_router
 from ml_service.src.api.rag import router as rag_router
@@ -61,6 +62,7 @@ app.include_router(inference_router)
 app.include_router(risk_router)
 app.include_router(rag_router)
 app.include_router(decision_router)
+app.include_router(assistant_router)
 
 _START_TIME = time.time()
 _PROCESS = psutil.Process(os.getpid())
