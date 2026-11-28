@@ -162,6 +162,7 @@ npm run dev
 | 11 | Gemini Integration | ✅ Completed |
 | 12 | Backend Integration | ✅ Completed |
 | 13 | Dashboard | ✅ Completed |
+| 13b | Analyst Assistant (`/assistant`) & Check Flow Rows (`/flows`) | ✅ Completed |
 | 14 | Testing & Evaluation | ⬜ Not started |
 | 15 | Deployment & Documentation | ⬜ Not started |
 

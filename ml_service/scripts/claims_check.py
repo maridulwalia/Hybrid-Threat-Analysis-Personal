@@ -701,6 +701,34 @@ def main() -> None:
     assert "17ea255adf3dd205ea5c4543daafb7830ba08db1518ef8ad29dd8ead1bcc033f" in llm_rep_txt, "Missing prereg hash in report"
     record_assertion("Phase 11 Report Text Parity", True, "All headline metrics confirmed in llm_evaluation_report_v1.md")
 
+    # -------------------------------------------------------------------------
+    # PART N: STEP 0 & PHASE 13b VERIFICATION
+    # -------------------------------------------------------------------------
+    logger.info("\n--- Verifying Step 0 & Phase 13b Claims ---")
+    top2_path = _ROOT / "artifacts" / "correlation" / "incident_top2_v1.parquet"
+    assert top2_path.exists(), f"Missing {top2_path}"
+    top2_df = pd.read_parquet(top2_path)
+    check_approx(len(top2_df), 3296, 0, "incident_top2_v1 Row Count")
+    check_approx(int(top2_df["top2_available"].sum()), 2614, 0, "incident_top2_v1 Available Count")
+    check_approx(int((~top2_df["top2_available"]).sum()), 682, 0, "incident_top2_v1 RULE_ONLY Unavailable Count")
+
+    chunks_v2_path = _ROOT / "artifacts" / "rag" / "chunks_c512_v2.json"
+    assert chunks_v2_path.exists(), f"Missing {chunks_v2_path}"
+    with open(chunks_v2_path, "r", encoding="utf-8") as f:
+        chunks_v2 = json.load(f)
+    check_approx(chunks_v2["total_chunks"], 2237, 0, "chunks_c512_v2 Verbatim Chunk Count")
+
+    smoke_in_path = _ROOT / "artifacts" / "assistant" / "smoke_eval_inputs_v1.json"
+    smoke_res_path = _ROOT / "artifacts" / "assistant" / "smoke_eval_results_v1.json"
+    assert smoke_in_path.exists() and smoke_res_path.exists(), "Missing Phase 13b smoke eval artifacts"
+    smoke_hash = hashlib.sha256(smoke_in_path.read_bytes()).hexdigest()
+    assert smoke_hash == "91402fbffd7767803dcf84fe0d4d88b5e13451a819ecb046e2ff26a09f25756d", f"Smoke hash mismatch: {smoke_hash}"
+    with open(smoke_res_path, "r", encoding="utf-8") as f:
+        smoke_res = json.load(f)
+    check_approx(smoke_res["attack_like_gold_in_top3"]["hits"], 8, 0, "Phase 13b Smoke Attack-Like Top-3 Hits")
+    check_approx(smoke_res["benign_flagged_consistent"]["count"], 1, 0, "Phase 13b Smoke Benign Consistent Count")
+    check_approx(smoke_res["ambiguous_flagged_consistent"]["count"], 3, 0, "Phase 13b Smoke Ambiguous Consistent Count")
+
     logger.info("\n" + "=" * 80)
     logger.info("ALL %d EMPIRICAL CLAIMS & TEXT-PARITY ASSERTIONS PASSED SUCCESSFULLY!", len(ASSERTION_LOG))
     logger.info("=" * 80)
