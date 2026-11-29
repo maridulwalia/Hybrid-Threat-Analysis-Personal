@@ -1152,6 +1152,176 @@ To ensure full scientific auditability and zero drift across development cycles,
 
 ---
 
+### 5.8 Phase 15 — Deployment & Documentation: Pre-Deployment Audit (2026-11-29)
+
+> [!NOTE]
+> This section records the results of a text-only, read-only pre-deployment audit. No deployments were executed, no account actions were taken, and no API keys were used. All numbers are measured or officially sourced. Sources and fetch dates are cited inline.
+
+#### 5.8.1 Platform Architecture & Infrastructure Limits
+
+Deployment target: **Express + FastAPI on Render**, **Next.js on Vercel Hobby**, **MongoDB on Atlas M0**. Limits verified from official documentation (fetched 2026-11-29).
+
+| Platform | Tier | RAM | vCPU | Storage | Key Constraints |
+|---|---|---|---|---|---|
+| Render | Free | 512 MB | 0.1 | Ephemeral (no persistent disk) | Spins down after 15 min idle; ~50s cold-start delay |
+| Render | Starter ($7/mo) | 512 MB | 0.5 | Persistent disk; private networking | Always-on; enables FastAPI private-service isolation |
+| Vercel | Hobby (free) | 2 GB | 1 | — | 300s max execution timeout; Serverless Functions |
+| Vercel | Pro ($20/mo) | 4 GB | — | — | 800s timeout; Edge Functions |
+| Atlas | M0 (free) | 512 MB storage | Shared | — | 500 max connections; 10 GB in/out per 7 days; auto-pauses after 60 days inactive |
+
+Sources: Render Docs — https://render.com/docs/free (2026-11-29); Vercel Plans — https://vercel.com/pricing (2026-11-29); MongoDB Atlas — https://www.mongodb.com/atlas/database (2026-11-29).
+
+**Python version on Render:** `PYTHON_VERSION` environment variable selects the runtime. Range supported: 3.7.3–3.14.10 (fully-qualified patch version required). Source: https://render.com/docs/python-version (2026-11-29).
+
+#### 5.8.2 Linux Serving Environment & Dependency Compatibility
+
+Linux wheel audit method: `pip download --only-binary :all: --platform manylinux2014_x86_64 --python-version <VER>` (measured 2026-11-29).
+
+**Minimal serving requirements** (packages on the production request path only — `torch`, `sentence-transformers`, and `lightgbm` are **excluded** because they are not invoked at serving time):
+
+`fastapi`, `uvicorn[standard]`, `pandas`, `numpy`, `scikit-learn`, `xgboost`, `shap`, `pyarrow`, `psutil`, `python-dotenv`, `google-genai`, `chromadb`
+
+| Python Version | manylinux2014_x86_64 | Failing Packages | Decision |
+|---|---|---|---|
+| 3.11 | ✅ 100% OK (12/12) | None | Viable |
+| 3.12 | ✅ 100% OK (12/12) | None | **Selected for Render deployment** |
+| 3.13 | ✅ 100% OK (12/12) | None | Viable |
+| 3.14 | ❌ 3 failures | `pandas`, `numpy`, `pyarrow` | **Incompatible with Linux deployment** |
+
+**Decision rationale:** Python 3.12 selected for Render deployment. The local Windows development environment (Python 3.14.7) is not replicated in the container. A parity test (`scripts/verify_linux_parity.py`, not yet created) will assert 100% class-label match and ≤ 1e-6 probability delta on 1,000 test flows between the Windows 3.14 baseline and the Linux 3.12 container before any production data is processed.
+
+**Parity baseline (Windows Python 3.14, measured 2026-11-29):** 1,000 test flows evaluated; `BENIGN: 873`, `DoS Slowhttptest: 127`; mean p_attack = `0.12699143588542938`. This is the reference against which the Linux container must be verified.
+
+#### 5.8.3 Artifact Shipping & Safe Deserialization
+
+All serving artifacts verified with SHA-256 (measured 2026-11-29). Files are loaded at request time by `ml_service/main.py` and associated routers.
+
+| Artifact | Path | Size (bytes) | SHA-256 |
+|---|---|---|---|
+| XGBoost model | `models/xgb_baseline_category_v1.json` | 6,943,800 | `63a414de55d615...` |
+| Feature scaler | `artifacts/splits/scaler_v1.pkl` | 2,232 | `36b7248771981d...` |
+| Label encoder | `artifacts/splits/label_encoder_v1.pkl` | 469 | `a0ba1f673dc974...` |
+| Test features (reference) | `artifacts/splits/X_test_v1.parquet` | 53,863,551 | `56ca9b13402e25...` |
+| Incident top-2 | `artifacts/correlation/incident_top2_v1.parquet` | 64,584 | `cdea555d245dba...` |
+| Risk weights | `artifacts/risk/risk_weights_v1.json` | 458 | `e71bb538bd3bce...` |
+| Label→technique map | `artifacts/rag/label_technique_map_v2.json` | 24,662 | `3eb2eba345a41d...` |
+| RAG chunks v2 | `artifacts/rag/chunks_c512_v2.json` | 2,488,621 | `724a06269c6c4c...` |
+| Assistant keywords | `artifacts/assistant/keywords_v1.json` | 5,525 | `3b60b8881d963c...` |
+| Rule definitions | `artifacts/rules/rule_definitions_v1.json` | 3,287 | `de778c0585662915...` |
+| Operational incidents | `artifacts/backend/operational_incidents_v2.json` | 2,181,156 | `6376da5ecd3f0a...` |
+| **Chroma DB** | `artifacts/rag/chroma_db/` | **133,373,820** (31 files) | — (directory) |
+
+**Artifact shipping options:**
+
+| File class | Recommended approach |
+|---|---|
+| Small JSON/Parquet (< 25 MB each) | Commit to git repository |
+| `X_test_v1.parquet` (53.8 MB, test-only reference) | Replace with `feature_names_v1.json` (feature schema only; not needed at serving time) |
+| `xgb_baseline_category_v1.json` (6.9 MB) | Commit to git or Git LFS |
+| Chroma DB directory (133 MB) | Rebuild at container build time from `chunks_c512_v2.json` via `scripts/build_chroma.py`; or ship as release asset fetched at build time with SHA-256 hash check |
+
+**Pickle elimination plan:** `scaler_v1.pkl` (2,232 bytes) and `label_encoder_v1.pkl` (469 bytes) are small enough to be replaced with safe JSON equivalents (`scaler_v1.json`, `label_encoder_v1.json`) that eliminate the arbitrary-code-execution risk of Python `pickle.load()`. Planned for Phase 15 execution. All artifacts must have SHA-256 verified before unpickling any remaining pickle files.
+
+#### 5.8.4 Security & Dependency Audit
+
+**Secrets scan results (measured 2026-11-29, full git history + working tree):**
+- ✅ Zero committed `.env` files in git history
+- ✅ Zero real Gemini API keys: 1 commit (`3a84114`) contains synthetic test string `AIzaSyB1234567890abcdefghijklmnopqrstuv` in `test_client_key_sanitization.py` — confirmed test-only, not a real credential
+- ✅ Zero `mongodb+srv://` credentials in git history
+- ✅ Zero private key blocks in git history
+
+**npm audit results (measured 2026-11-29):**
+
+| Component | Severity | Package | Vulnerability | Fix |
+|---|---|---|---|---|
+| Frontend (`next@16.x`) | 🔴 Critical | `next` | GHSA-vcvr-r3jv-pc5j: RCE in `/og` ImageResponse, cache poisoning, SSRF (affects 16.0.0–16.4.4) | Upgrade to `next@16.4.5+` |
+| Backend (Express) | 🔴 Critical | `proxy-addr` | IPv4-mapped IPv6 spoofing — bypasses IP-based rate limiting | `npm audit fix` |
+| Backend | 🟠 High | `mongoose`, `body-parser`, `follow-redirects` | Prototype pollution, DoS, credential bypass | `npm audit fix` |
+| Frontend | 🟠 High | `sharp`, `brace-expansion`, `source-map-js`, `zod` | Various | `npm audit fix` |
+
+> [!CAUTION]
+> Both critical vulnerabilities must be patched before any public deployment. The `proxy-addr` vulnerability is especially relevant because it can allow an attacker to spoof their IP address and bypass the per-client rate limiting implemented in Phase 12.
+
+**FastAPI isolation architecture:** `LLM_DAILY_CAP` is enforced only at the Express gateway layer. Direct calls to FastAPI (port 8000) bypass this control. Production deployment **must** enforce an `X-Internal-Secret` shared-header check at FastAPI middleware, restricting FastAPI to calls originating from Express only. On Render Starter, private networking achieves this without header checks. On free tier, the header approach is required.
+
+**Additional production security controls required before deployment:**
+- CORS `allow_origins` restricted to Vercel frontend URL only (remove `"*"` wildcard)
+- `/api/incidents/seed` endpoint disabled in production (`NODE_ENV === 'production'` guard)
+- Request size limits enforced at both Express (`express.json({ limit: '10kb' })`) and FastAPI
+- Provider-side Gemini API quota alert configured
+- API key stored only in platform environment variables (never in code or committed files)
+
+#### 5.8.5 Data Attribution & Legal Compliance
+
+All attribution notices below are verbatim from the official legal/terms pages (fetched 2026-11-29).
+
+| Source | Required Notice | Licence |
+|---|---|---|
+| **MITRE ATT&CK** | "© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation." | ATT&CK Terms of Use — free for non-commercial use with attribution |
+| **NVD (NIST)** | "This product uses the NVD API but is not endorsed or certified by the NVD." | U.S. Government public domain |
+| **OWASP** | Credit OWASP and link to source | **CC BY-SA 4.0 (share-alike)** |
+| **CIC-IDS2017** | Sharafaldin, I., Lashkari, A. H., & Ghorbani, A. A. (2018). Toward generating a new intrusion detection dataset and intrusion traffic characterization. *ICISSP*, 108–116. https://www.unb.ca/cic/datasets/ids-2017.html | Academic research use |
+
+> [!IMPORTANT]
+> **OWASP CC BY-SA 4.0 share-alike implication:** `chunks_c512_v2.json` contains text chunks verbatim from OWASP documentation. Any product that publicly serves or distributes this file must release those chunks under CC BY-SA 4.0. This applies to the distributed artifact file. The source code of this project remains under its own licence, but the RAG chunk file itself triggers share-alike. This must be stated in the `/notice` attribution page.
+
+**Gemini API data use policy:** On the free tier, submitted data may be used for model improvement/training. For academic deployment with real incident telemetry, billing must be enabled (paid tier), which opts out of training data use. Source: https://ai.google.dev/gemini-api/terms (2026-11-29).
+
+#### 5.8.6 Inference Parity Protocol
+
+To validate that the Python 3.12 Linux container produces identical predictions to the Windows Python 3.14 development environment, the following parity test is planned (not yet executed):
+
+**Reference baseline (Windows Python 3.14.7, measured 2026-11-29):**
+
+| Metric | Value |
+|---|---|
+| Test sample size | 1,000 flows (deterministic subsample from `X_test_v1.parquet`) |
+| BENIGN predictions | 873 |
+| DoS Slowhttptest predictions | 127 |
+| Mean p_attack | `0.12699143588542938` |
+| XGBoost model | `xgb_baseline_category_v1.json` (SHA-256: `63a414de55d615...`) |
+
+**Parity assertion criteria (must pass before production data is processed):**
+1. 100% class-label agreement between Windows 3.14 and Linux 3.12 on the same 1,000 flows
+2. Per-flow probability delta ≤ 1e-6 for all 1,000 flows
+3. Mean p_attack delta ≤ 1e-6
+
+Script to implement: `scripts/verify_linux_parity.py` (planned, not yet created).
+
+#### 5.8.7 Cost Model
+
+| Component | Free Tier | Always-On Tier |
+|---|---|---|
+| Render (FastAPI ML service) | $0/mo (Free) | $7/mo (Starter) |
+| Render (Express backend) | $0/mo (Free) | $7/mo (Starter) |
+| Vercel (Next.js frontend) | $0/mo (Hobby) | $20/mo (Pro) |
+| MongoDB Atlas | $0/mo (M0) | $0/mo (M0, shared) |
+| Gemini API | $0/mo (free tier, training-data risk) | Pay-per-call (~$0.01–$0.10/day at typical load) |
+| **Total (free)** | **$0/mo** | — |
+| **Total (always-on, no cold start)** | — | **~$14–34/mo** |
+
+**Cold-start UX note:** On free tier, both Render services spin down after 15 minutes of inactivity. Cold-start latency is approximately 50 seconds. A degraded-mode banner must be shown in the Next.js dashboard during the cold-start window, consistent with the existing `DegradedMode` component pattern from Phase 13.
+
+#### 5.8.8 Outstanding Pre-Deployment Tasks (not yet approved for execution)
+
+The following tasks are defined and planned but have not been executed. They require explicit user approval before any action is taken:
+
+1. `npm audit fix` in `backend/` and `frontend/` — patch critical/high vulnerabilities
+2. Create `ml_service/requirements.serving.txt` — Python 3.12 compatible serving-only pins
+3. Create `scripts/verify_linux_parity.py` — 1,000-flow cross-environment parity assertion
+4. Extract `feature_names_v1.json` from `X_test_v1.parquet` (eliminate 53.8 MB from container)
+5. Convert `scaler_v1.pkl` → `scaler_v1.json` and `label_encoder_v1.pkl` → `label_encoder_v1.json`
+6. Add `X-Internal-Secret` enforcement middleware to `ml_service/main.py`
+7. Restrict FastAPI CORS `allow_origins` to Express URL only in production
+8. Disable `/api/incidents/seed` in production (`NODE_ENV === 'production'` guard)
+9. Add cold-start UX banner in Next.js dashboard
+10. Write Dockerfiles (FastAPI multi-stage, Express)
+11. Create `/notice` attribution page in Next.js with verbatim legal notices
+12. Create `MANIFEST_sha256_v15.txt` after all new files are created
+13. Commit all Phase 15 artifacts and update `AGENTS.md` Phase 15 status to Completed
+
+---
+
 ## 6. Formal References (APA 7th Edition)
 
 1. Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
