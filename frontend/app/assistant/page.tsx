@@ -98,7 +98,8 @@ export default function AnalystAssistantPage() {
         </p>
       </div>
 
-      {/* Privacy Notice & Evaluation Honesty Disclosure */}
+      {/* Privacy Notice & Evaluation Honesty Disclosure (Hidden per request) */}
+      {/*
       <div
         style={{
           backgroundColor: 'rgba(59, 130, 246, 0.08)',
@@ -118,6 +119,7 @@ export default function AnalystAssistantPage() {
           <strong>Evaluation Disclosure &amp; Scope:</strong> Preliminary smoke inputs (24 cases) and keyword dictionaries were authored by the same developer (non-independent evaluation). Random-top-3 baseline is 3/15 (20.00%). Pooled non-attack rejection rate was 4/16 (25.00%, 95% Wilson score CI: [10.18%, 49.50%]). The live LLM path was not systematically evaluated for this assistant, and no prompt-injection robustness claims are made for the LLM path.
         </div>
       </div>
+      */}
 
       {/* Example Paragraphs */}
       <div style={{ marginBottom: '1rem' }}>
