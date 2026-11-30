@@ -114,7 +114,7 @@ class MLServiceClient {
       const response = await this.client.post('/decision/recommend', {
         incident,
         mode,
-      });
+      }, { timeout: 45000 });
       return { success: true, data: response.data };
     } catch (err) {
       console.warn(`[MLServiceClient] /decision/recommend error: ${err.message}`);
@@ -132,7 +132,7 @@ class MLServiceClient {
       const response = await this.client.post('/assistant/describe', {
         text,
         mode,
-      });
+      }, { timeout: 45000 });
       return { success: true, status: 200, data: response.data };
     } catch (err) {
       const status = err.response?.status || 503;
