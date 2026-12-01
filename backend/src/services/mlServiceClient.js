@@ -47,7 +47,7 @@ class MLServiceClient {
    */
   async predictFlow(flowPayload) {
     try {
-      const response = await this.client.post('/predict/flow', flowPayload);
+      const response = await this.client.post('/predict/flow', flowPayload, { timeout: 30000 });
       return { success: true, data: response.data };
     } catch (err) {
       console.warn(`[MLServiceClient] /predict/flow error: ${err.message}`);
@@ -63,7 +63,7 @@ class MLServiceClient {
    */
   async explainFlow(flowPayload) {
     try {
-      const response = await this.client.post('/explain/flow', flowPayload);
+      const response = await this.client.post('/explain/flow', flowPayload, { timeout: 45000 });
       return { success: true, data: response.data };
     } catch (err) {
       console.warn(`[MLServiceClient] /explain/flow error: ${err.message}`);
@@ -95,7 +95,7 @@ class MLServiceClient {
    */
   async retrieveKnowledge(ragPayload) {
     try {
-      const response = await this.client.post('/rag/retrieve', ragPayload);
+      const response = await this.client.post('/rag/retrieve', ragPayload, { timeout: 30000 });
       return { success: true, data: response.data };
     } catch (err) {
       console.warn(`[MLServiceClient] /rag/retrieve error: ${err.message}`);

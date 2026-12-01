@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import pickle
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
@@ -35,6 +36,7 @@ _MODEL_CACHE: Dict[str, Any] = {
     "rule_engine": None,
     "explainer": None,
 }
+_CACHE_LOCK = threading.Lock()
 
 
 def _get_feature_names() -> List[str]:
@@ -50,34 +52,36 @@ def _get_feature_names() -> List[str]:
 def _get_inference_components():
     """Lazily load scaler, label encoder, XGBoost model, and rule engine."""
     if _MODEL_CACHE["model"] is None:
-        splits_dir = settings.ARTIFACTS_DIR / "splits"
-        models_dir = settings.MODELS_DIR
+        with _CACHE_LOCK:
+            if _MODEL_CACHE["model"] is None:
+                splits_dir = settings.ARTIFACTS_DIR / "splits"
+                models_dir = settings.MODELS_DIR
 
-        scaler_path = splits_dir / "scaler_v1.pkl"
-        encoder_path = splits_dir / "label_encoder_v1.pkl"
-        model_path = models_dir / "xgb_baseline_category_v1.json"
+                scaler_path = splits_dir / "scaler_v1.pkl"
+                encoder_path = splits_dir / "label_encoder_v1.pkl"
+                model_path = models_dir / "xgb_baseline_category_v1.json"
 
-        if not scaler_path.exists():
-            raise FileNotFoundError(f"Scaler missing at {scaler_path}")
-        if not encoder_path.exists():
-            raise FileNotFoundError(f"Encoder missing at {encoder_path}")
-        if not model_path.exists():
-            raise FileNotFoundError(f"XGBoost model missing at {model_path}")
+                if not scaler_path.exists():
+                    raise FileNotFoundError(f"Scaler missing at {scaler_path}")
+                if not encoder_path.exists():
+                    raise FileNotFoundError(f"Encoder missing at {encoder_path}")
+                if not model_path.exists():
+                    raise FileNotFoundError(f"XGBoost model missing at {model_path}")
 
-        logger.info("Loading inference artifacts into memory...")
-        with open(scaler_path, "rb") as f:
-            _MODEL_CACHE["scaler"] = pickle.load(f)
+                logger.info("Loading inference artifacts into memory...")
+                with open(scaler_path, "rb") as f:
+                    _MODEL_CACHE["scaler"] = pickle.load(f)
 
-        with open(encoder_path, "rb") as f:
-            _MODEL_CACHE["label_encoder"] = pickle.load(f)
+                with open(encoder_path, "rb") as f:
+                    _MODEL_CACHE["label_encoder"] = pickle.load(f)
 
-        clf = xgb.XGBClassifier()
-        clf.load_model(str(model_path))
-        _MODEL_CACHE["model"] = clf
-
-        _MODEL_CACHE["rule_engine"] = SecurityRuleEngine()
-        _get_feature_names()
-        logger.info("Inference artifacts loaded successfully.")
+                clf = xgb.XGBClassifier()
+                clf.load_model(str(model_path))
+                _MODEL_CACHE["rule_engine"] = SecurityRuleEngine()
+                _get_feature_names()
+                # Assign model last so concurrent readers never observe partial cache state.
+                _MODEL_CACHE["model"] = clf
+                logger.info("Inference artifacts loaded successfully.")
 
     return (
         _MODEL_CACHE["scaler"],
@@ -230,9 +234,11 @@ def explain_flow(request: FlowPredictionRequest) -> Dict[str, Any]:
     pred_class = str(encoder.classes_[idx1])
 
     if _MODEL_CACHE["explainer"] is None:
-        _MODEL_CACHE["explainer"] = shap.TreeExplainer(
-            model.get_booster(), feature_perturbation="tree_path_dependent"
-        )
+        with _CACHE_LOCK:
+            if _MODEL_CACHE["explainer"] is None:
+                _MODEL_CACHE["explainer"] = shap.TreeExplainer(
+                    model.get_booster(), feature_perturbation="tree_path_dependent"
+                )
     explainer = _MODEL_CACHE["explainer"]
     shap_vals = explainer.shap_values(scaled_array)
     # shap_vals shape: (1, n_features, n_classes) or list of (1, n_features)
